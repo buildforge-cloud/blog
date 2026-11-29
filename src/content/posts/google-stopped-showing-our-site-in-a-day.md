@@ -252,8 +252,7 @@ November it was 2 to 10 a day again.
 
 I can't give fix 2 the credit. Taking thin pages out was meant to change
 how Google judged the whole site, but a Google core update, one of its broad
-changes to how it ranks every site, began on 10 November, the day before fix
-2. The return may be the update, fix 2, or both, and the dates alone cannot
+changes to how it ranks every site, began on 10 November, the day before fix 2. The return may be the update, fix 2, or both, and the dates alone cannot
 tell which.
 
 The second reading was due on 25 November and taken on 29 November. Search
