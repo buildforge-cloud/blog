@@ -192,7 +192,8 @@ UTC, but every scheduled run from 14 to 28 November started between 07:01
 and 10:51 UTC. On 13 November, the first night, both runs started after the
 NAS pull. I have not checked whether the later ones did too.
 
-What the reading shows is narrow: each job ran and went green on every night
-it was meant to run. It does not show that the backups work. Only a restore
-shows that, and so far there has been one restore drill, on 13 November, for
-the second app. The first app had nothing to restore.
+What the reading shows is narrow: in those seven nights, each job ran and
+went green on every night it was meant to run. It does not show that the
+backups work. Only a restore shows that, and so far there has been one
+restore drill, on 13 November, for the second app. The first app had nothing
+to restore.
