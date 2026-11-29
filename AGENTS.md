@@ -172,14 +172,24 @@ ps·db at `ps-db.buildforge.cloud` for two and a half weeks after it moved to
 still 301s — but a redirect only passes SEO signal once Google re-crawls the old
 URL, which it hadn't done since the day before the move. When a fleet project
 changes domain, grep this whole repo for the old hostname, not just the posts.
-`tests/posts.test.mjs` (in `npm test`) now catches that for `about.md`: it
-fails when the page loses its link to a product STRATEGY.md's Goal names, or
-when that link's address changes. A new public product or a new domain needs
-its line in that test too (blog#79).
 
-`tests/posts.test.mjs` (in `npm test`) fails when `about.md` loses its link to a
-product that STRATEGY.md's Goal names, or when that link's address changes. A new
-public product, or a new domain for one, needs its line there too (blog#79).
+The product list is `tests/products.mjs` (blog#147). `PRODUCTS` holds each
+product's link text and live address: the About test in `tests/posts.test.mjs`
+fails when `about.md` loses one of those links or its address changes
+(blog#79), and another test fails when the blog-post skill's identity block
+does not link each one. `RETIRED` holds old names and hosts, and
+`tests/posts.test.mjs` fails when a post, a page, a LinkedIn draft in
+`docs/linkedin/` or `strategy/STRATEGY.md` uses one, in any case and across a
+line wrap. That includes a historical mention ("it was called ..."), so a post
+or an `_Update_` line that must name an old one needs an exception in that test
+first. A renamed or moved product: its new line in `PRODUCTS`, its old name or
+host in `RETIRED`, then the grep above.
+
+The ISO app is ISO 27001 Buddy at `https://iso.buildforge.no` (Stefan's
+decision 4458). `iso-pathfinder-buddy.lovable.app` still answers, with an older
+copy titled "ISO 27001 Guide", so a link there reaches a stale page, not a
+redirect. The repo and the 23 Feb post's slug keep the name
+`iso-pathfinder-buddy`.
 
 ## Comments (giscus)
 

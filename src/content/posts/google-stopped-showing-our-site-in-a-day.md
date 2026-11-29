@@ -235,9 +235,41 @@ ps·db's own analytics, sessions by referrer:
 - Bing, DuckDuckGo and Brave: 65 from 15 to 26 October, then 20 from 27 to
   30 October. About 5 a day both times.
 
-I wrote this on 31 October 2026, the day fix 1 went live. Two readings were set.
-On 11 November, impressions a day in Search Console. If they are under 100
-a day, fix 2 is next. On 25 November, the Review snippets
-report, which should show 0 valid items once Google has seen fix 1 and the stars
-are gone, and the
-impressions again.
+## What the two readings showed
+
+I wrote the parts above on 31 October 2026, the day fix 1 went live. I set
+two readings then. Both are in now.
+
+The first was on 11 November: impressions a day in Search Console. I had
+set the bar at 100 a day. Under it, fix 2 was next. From 27 October to 10
+November, Google showed ps·db 0 to 6 times a day, and 3 times on 10
+November. So fix 2 went live on 11 November, the day of the reading: the
+thinnest game pages got a noindex and left the sitemap.
+
+Then the impressions came back. Search Console counted 128 on 11 November,
+402 on 12 November, 457 on 13 November and 430 on 14 November. From 15
+November it was 2 to 10 a day again.
+
+I can't give fix 2 the credit. Taking thin pages out was meant to change
+how Google judged the whole site, but a Google core update, one of its broad
+changes to how it ranks every site, began on 10 November, the day before fix
+2. The return may be the update, fix 2, or both, and the dates alone cannot
+tell which.
+
+The second reading was due on 25 November and taken on 29 November. Search
+Console counted 2 impressions on 25 November and 4 on 26 November. That is
+under 100 again, and far below the 200 to 440 a day of the weeks before 26
+October.
+
+I have not read the Review snippets report, the one that says whether
+Google still finds review stars on the site. These readings came from Search
+Console's API, and the API has no such report. URL Inspection, which checks
+one page at a time, returned nothing on review snippets, valid or not, for
+the home page and two game pages. Google had crawled all three after fix 1:
+the game pages on 13 and 28 November, the home page on 25 November. So the
+report should show 0 valid items, as the stars are gone. I can't say that
+it does.
+
+The drop is not over. Impressions came back for 4 days and left again, and
+I don't know yet what brought them back, or what took them away again on
+15 November.
