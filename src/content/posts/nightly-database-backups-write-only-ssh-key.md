@@ -151,6 +151,48 @@ The numbers, from 12 and 13 November:
 - The first proof run: green, about 7 KB sent.
 - The first scheduled night: both runs started over six hours late.
 
-I wrote this on 13 November 2026, the day after both apps' setups merged. The
-first reading was set for 26 November: how many of the last seven nights had
-a green backup run, for each app.
+I wrote this on 13 November 2026, the day after both apps' setups merged. I
+set the first reading for 26 November: how many of the seven nights from 20
+to 26 November had a green backup run, for each app.
+
+## The first reading, 20 to 26 November
+
+The reading was due on 26 November and covers the seven nights before it,
+20 to 26 November. I took it three days late, on 29 November, from both
+apps' run lists in GitHub Actions. I count a run by the UTC date it started,
+so "20 November" is the run that started on 20 November. A green run means
+the dump was made and reached the home machine. The NAS pull is a separate
+job, and this reading does not check it.
+
+The second app: 7 of 7. Its scheduled runs on 20, 21, 22, 23, 24, 25 and 26
+November all went green. After its red first night on 13 November, every run
+from 14 to 28 November was green, 15 nights in a row.
+
+The first app: 3 of 3, not 3 of 7, because I shut it down after the third
+night. Its runs on 20, 21 and 22 November were green, like every night since
+13 November, 10 nights in a row. On 22 November I shut it down on purpose. It
+was the web version of an app that now has a phone version, and it had 0
+views in 90 days.
+
+Before the shutdown, one last backup ran, started by hand at 13:14 UTC. That
+dump was 7196 bytes, the same size as each of its dumps from the proof run on
+12 November on. The live database held 0 rows that day. The size never
+changed, so most likely all 10 green nights backed up an empty database, and
+the shutdown lost nothing. Then I removed its containers, and at 15:19 UTC I
+archived its repo, which stops its scheduled runs. So it has no runs for 23
+to 26 November. Those nights are not failures. There was nothing left to back
+up. Its dumps at home stay, since nothing deletes them there.
+
+Those four nights with no run hold the lesson. A job that stops shows only as
+no run, never as a red run. Here I stopped it on purpose. Had it stopped by
+accident, there would have been no red run to notice.
+
+The late starts did not go away. Each run is scheduled for after midnight
+UTC, but every scheduled run from 14 to 28 November started between 07:01
+and 10:51 UTC. On 13 November, the first night, both runs started after the
+NAS pull. I have not checked whether the later ones did too.
+
+What the reading shows is narrow: each job ran and went green on every night
+it was meant to run. It does not show that the backups work. Only a restore
+shows that, and so far there has been one restore drill, on 13 November, for
+the second app. The first app had nothing to restore.
