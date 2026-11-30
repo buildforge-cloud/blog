@@ -2,8 +2,8 @@
   "files": {
     "scripts/shared_checks.py": {
       "executable": true,
-      "sha256": "7ea9650802e5f38cc0e7f1f5fe9cd0a2a0a581bac7224b17f5412e0107e1f3a0",
-      "version": "1.13.6"
+      "sha256": "a2e24f5d08127c9103fc05bc86d86fbe1f2b5e9b2df3b1e5c53fbf9549de6f9f",
+      "version": "1.13.7"
     },
     "tests/check_nginx_headers.py": {
       "placed": true,
@@ -17,8 +17,8 @@
     },
     "tests/nginx_rig.py": {
       "placed": true,
-      "sha256": "f2644572553458165ca05a1999ba5d6b0bad263b2423698bb59f2bfd901fa451",
-      "version": "1.2.0"
+      "sha256": "827cfdfbfe087456553ae84f99f4455f0d0a62921411fa6f6de5d0ebf9473612",
+      "version": "1.2.1"
     },
     "tools/psi.py": {
       "placed": true,
