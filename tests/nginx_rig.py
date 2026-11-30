@@ -53,7 +53,9 @@ rig (buildforge-starter#96).
   line, never after a sleep. On exit: SIGQUIT and a wait, so no nginx is left.
   A graceful stop waits for each request in flight; past 10 s nginx is killed,
   and that raises only when the `with` body raised nothing of its own.
-  However the `with` ends, nginx's stderr pipe is read to its end and closed.
+  However the `with` ends, nginx's stderr pipe is read to its end and closed,
+  with the text wrapper `serve` holds on it: dropped open, the collector
+  closed it with a `ResourceWarning` on every serve (1.2.1, min-okonomi#127).
   The pipe's reader starts before nginx, so from nginx's start on, an error
   or a signal's exception stops it. ⚠️ Not one inside `subprocess.Popen`
   itself: CPython's Popen does not stop a child it started when its own
@@ -64,8 +66,10 @@ rig (buildforge-starter#96).
   `listen 8080;` since its nginx runs as a user that is not root, 1.2.0) the
   port on 127.0.0.1, and `root /usr/share/nginx/html;` the folder, quoted,
   then each extra replace, in a scratch folder that is gone after the
-  `with`. No such listen, or two, and a replace that misses each raise before
-  nginx runs. `binary` defaults to `fetch()`'s. ⚠️ nginx reads a `$` in
+  `with`. The listen is found as nginx reads it, as words between `;`s, and
+  moved where it stands: one in a trailing `#` comment, in a quoted string or
+  in `fastcgi_listen 80;` is not one (1.2.1, recall#255). No such listen, or
+  two, and a replace that misses each raise before nginx runs. `binary` defaults to `fetch()`'s. ⚠️ nginx reads a `$` in
   `root` as a variable, quoted or not.
 - `serve-dir`, the same from the command line: it prints `serving <site> at
   <url>` once nginx is ready, and serves until SIGTERM or SIGINT. Either one
@@ -92,7 +96,7 @@ run on this rig.
 A shared part, pinned like `access_stub`: a release of buildforge-starter,
 byte for byte, never edited in place. It goes beside the tests that use it:
 
-    python3 scripts/shared_checks.py update nginx_rig 1.2.0 --into <its tests folder>
+    python3 scripts/shared_checks.py update nginx_rig 1.2.1 --into <its tests folder>
 
 A browser suite meets the real nginx headers (the CSP among them) with
 `serve-dir` as Playwright's server, in `playwright.config`:
@@ -139,7 +143,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 BINARY, MIME_TYPES = "usr/sbin/nginx", "etc/nginx/mime.types"
 TEMP_PATHS = ("client_body", "proxy", "fastcgi", "uwsgi", "scgi")
@@ -323,7 +327,7 @@ def serve(conf: str, scratch: Path, binary: Path) -> Iterator[str]:
         lines.put(None)
 
     reader = threading.Thread(target=pump, daemon=True)
-    process = None
+    process = stderr = None
     try:  # started before nginx, so no step between nginx's start and its stop's `try` can be cut short
         reader.start()
         process = subprocess.Popen(
@@ -332,7 +336,8 @@ def serve(conf: str, scratch: Path, binary: Path) -> Iterator[str]:
             start_new_session=True,
         )
         try:  # the wrapper text=True would make; Popen(errors=) is a high find in the weekly Semgrep scan
-            handed.put(io.TextIOWrapper(process.stderr, errors="replace"))
+            stderr = io.TextIOWrapper(process.stderr, errors="replace")  # held here: dropped open, the GC warns
+            handed.put(stderr)
             _wait_until_ready(lines, log)
             yield url
         except BaseException:
@@ -344,17 +349,27 @@ def serve(conf: str, scratch: Path, binary: Path) -> Iterator[str]:
         handed.put(None)
         with suppress(RuntimeError):  # a signal cut its start short: once running, it takes the None
             reader.join()
-        if process is not None:
+        if stderr is not None:
+            stderr.close()  # and the pipe under it
+        elif process is not None:  # a signal between Popen and the wrapper leaves only the pipe
             process.stderr.close()
 
 
-def _listen_port(conf: str) -> str:
-    """The config's one `listen <port>;`, a port alone, as an image's server config has it: its
-    exact text as render() reads the config, so the replace that follows finds it once."""
-    found = re.findall(r"\blisten[ \t]+\d+[ \t]*;", render(conf, []))
+def _listen_port(conf: str) -> tuple[int, int]:
+    """Where the config's one `listen <port>;` is, a port alone, as an image's server config has
+    it: read as nginx's tokens, so a comment, a quoted string or `fastcgi_listen` is not one."""
+    found: list[tuple[int, int]] = []
+    words: list[re.Match] = []
+    for token in _TOKEN.finditer(conf):
+        if token[0].startswith("#"):
+            continue
+        if token[0] == ";" and len(words) == 2 and words[0][0] == "listen" and re.fullmatch("[0-9]+", words[1][0]):
+            found.append((words[0].start(), token.end()))
+        words = [] if token[0] in ("{", "}", ";") else [*words, token]
     if len(found) != 1:
+        texts = [conf[start:end] for start, end in found]
         raise ValueError(
-            f"serve_dir moves the one `listen <port>;` (a port alone) to 127.0.0.1, and the config has {len(found)}: {found}"
+            f"serve_dir moves the one `listen <port>;` (a port alone) to 127.0.0.1, and the config has {len(found)}: {texts}"
         )
     return found[0]
 
@@ -365,10 +380,10 @@ def serve_dir(conf: str, site: Path, port: int, replaces=(), binary: Path | None
     site = Path(site).absolute()
     if not site.is_dir():
         raise NotADirectoryError(f"{site} is not a folder")
-    server_conf = render(
-        conf,
-        [(_listen_port(conf), f"listen 127.0.0.1:{port};"), ("root /usr/share/nginx/html;", f"root {_quoted(site)};"), *replaces],
-    )
+    conf = render(conf, [])
+    start, end = _listen_port(conf)  # moved where it is, never as text a comment can hold too
+    conf = f"{conf[:start]}listen 127.0.0.1:{port};{conf[end:]}"
+    server_conf = render(conf, [("root /usr/share/nginx/html;", f"root {_quoted(site)};"), *replaces])
     binary = Path(binary) if binary else fetch()
     with (
         tempfile.TemporaryDirectory(prefix="nginx_rig-") as scratch,
