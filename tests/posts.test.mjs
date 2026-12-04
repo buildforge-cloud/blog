@@ -246,10 +246,21 @@ test("the guard pack post links the public guard pack", () => {
   );
 });
 
-test("the studio is BuildForge, never with the surname after it", () => {
+test("the studio is Buildforge, never with the surname after it", () => {
   for (const said of ["Buildforge\nGulbrandsen", "BUILDFORGE GULBRANDSEN AS"])
     assert.deepEqual(retiredIn(said), ["Buildforge Gulbrandsen"], said);
-  assert.deepEqual(retiredIn("BuildForge, run by Stefan M. Gulbrandsen"), []);
+  assert.deepEqual(retiredIn("Buildforge, run by Stefan M. Gulbrandsen"), []);
+});
+
+// Stefan's spelling is Buildforge, with a small f (2026-11-18, the
+// executive's review of blog#160). Older pages still write BuildForge; this
+// post does not.
+test("the guard pack post writes Buildforge, never BuildForge", () => {
+  const { data, body } = bySlug(GUARD_POST);
+  const found = `${data.title}\n${data.description}\n${body}`.match(
+    /BuildForge/g
+  );
+  assert.equal(found?.length ?? 0, 0, `BuildForge ${found?.length} times`);
 });
 
 // A product's old name or old host (`RETIRED` in `tests/products.mjs`). The

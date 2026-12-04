@@ -13,7 +13,7 @@ export const PRODUCTS = [
 // Each one is a plain string, matched in any case. A host stays here after
 // it 301s: a redirect passes search signal only once Google crawls the old
 // URL again (blog#1).
-// The studio's own name is on this list too: it is BuildForge alone, never
+// The studio's own name is on this list too: it is Buildforge alone, never
 // with Stefan's surname after it (blog#159, as buildforge-guards#23).
 export const RETIRED = [
   // ps·db moved to ps-db.cloud on 2026-07-23 (blog#1).
