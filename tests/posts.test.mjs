@@ -210,6 +210,32 @@ test("the About page links each public product", () => {
     );
 });
 
+// The free guard pack post (blog#159). It names the Kit as plain
+// information: one link to its page, and no second one that would read as
+// a push to sign up. The pack it is about is a public repo of the org.
+const GUARD_POST = "claude-code-hooks-stop-agent-breaking-production";
+
+test("the guard pack post links the Kit's page exactly once", () => {
+  const { body } = bySlug(GUARD_POST);
+  const links = body.match(/buildforge\.cloud\/kit\b/g) ?? [];
+  assert.equal(links.length, 1, `${links.length} links to /kit`);
+});
+
+test("the guard pack post links the public guard pack", () => {
+  const { body } = bySlug(GUARD_POST);
+  assert.match(
+    body,
+    /\]\(https:\/\/github\.com\/buildforge-cloud\/buildforge-guards\/?\)/,
+    "no link to the guard pack's repo"
+  );
+});
+
+test("the studio is BuildForge, never with the surname after it", () => {
+  for (const said of ["Buildforge\nGulbrandsen", "BUILDFORGE GULBRANDSEN AS"])
+    assert.deepEqual(retiredIn(said), ["Buildforge Gulbrandsen"], said);
+  assert.deepEqual(retiredIn("BuildForge, run by Stefan M. Gulbrandsen"), []);
+});
+
 // A product's old name or old host (`RETIRED` in `tests/products.mjs`). The
 // ISO app was renamed, and left a copy under its old name on Lovable, after
 // two queued posts had linked it there (blog#147). A LinkedIn draft is pasted
@@ -231,19 +257,40 @@ test("no post, page, LinkedIn draft or STRATEGY.md uses a retired product name o
   assert.deepEqual(retiredIn(strategy), [], "strategy/STRATEGY.md");
 });
 
+// The org's public repos (`gh repo list buildforge-cloud --json
+// name,visibility`). A link to any other one is a 404 for a reader. The
+// guard pack went public on 2 Dec 2026 (blog#159).
+const PUBLIC_REPOS = ["blog", "buildforge-guards"];
+
+// The org repos `text` links that are not public, as "owner/repo". A repo
+// starts under Hysas and moves to the org, so its old address redirects
+// there. GitHub ignores the case of both.
+const privateRepoLinks = text =>
+  [...text.matchAll(/github\.com\/(buildforge-cloud|hysas)\/([\w.-]+)/gi)]
+    .filter(([, , repo]) => !PUBLIC_REPOS.includes(repo.toLowerCase()))
+    .map(([, owner, repo]) => `${owner}/${repo}`);
+
+test("a link to a public org repo passes, and one to any other repo fails", () => {
+  for (const ok of [
+    "https://github.com/buildforge-cloud/blog",
+    "https://github.com/buildforge-cloud/buildforge-guards",
+    "[the pack](https://github.com/Buildforge-Cloud/BuildForge-Guards/blob/main/docs/compose_guard.md)",
+  ])
+    assert.deepEqual(privateRepoLinks(ok), [], ok);
+  for (const [bad, found] of [
+    ["https://github.com/buildforge-cloud/ps-db", "buildforge-cloud/ps-db"],
+    [
+      "https://github.com/buildforge-cloud/buildforge-guards-x",
+      "buildforge-cloud/buildforge-guards-x",
+    ],
+    ["https://github.com/Hysas/agent-os/pull/1", "Hysas/agent-os"],
+  ])
+    assert.deepEqual(privateRepoLinks(bad), [found], bad);
+});
+
 test("no post links to a private repo", () => {
-  // blog is the org's only public repo (CLAUDE.md); a link to any other one
-  // is a 404 for a reader. A repo starts under Hysas and moves to the org,
-  // so its old address redirects there. GitHub ignores the case of both.
-  const orgLink = /github\.com\/(buildforge-cloud|hysas)\/([\w.-]+)/gi;
-  for (const { name, body } of posts()) {
-    for (const [, owner, repo] of body.matchAll(orgLink))
-      assert.equal(
-        repo.toLowerCase(),
-        "blog",
-        `${name}: links to ${owner}/${repo}`
-      );
-  }
+  for (const { name, body } of posts())
+    assert.deepEqual(privateRepoLinks(body), [], name);
 });
 
 const strategy = readFileSync(

@@ -13,6 +13,8 @@ export const PRODUCTS = [
 // Each one is a plain string, matched in any case. A host stays here after
 // it 301s: a redirect passes search signal only once Google crawls the old
 // URL again (blog#1).
+// The studio's own name is on this list too: it is BuildForge alone, never
+// with Stefan's surname after it (blog#159, as buildforge-guards#23).
 export const RETIRED = [
   // ps·db moved to ps-db.cloud on 2026-07-23 (blog#1).
   "ps-db.buildforge.cloud",
@@ -21,6 +23,7 @@ export const RETIRED = [
   // Its copy on Lovable, left at the old name "ISO 27001 Guide" when the
   // app moved to iso.buildforge.no.
   "iso-pathfinder-buddy.lovable.app",
+  "Buildforge Gulbrandsen",
 ];
 
 // The retired strings that `text` holds, matched in any case. Markdown wraps
