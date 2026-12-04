@@ -69,13 +69,13 @@ command in that session was refused.
 The guard itself never refused that way. It prints a small JSON answer that
 says "deny", and then ends with exit code 0, as a success. When something
 goes wrong inside the guard, it catches the error itself and lets the
-command through. That leaves a guard that can't start at all, such as one
-whose file is gone. So since then the hook command, the line in Claude
-Code's settings that starts the guard, ends in `|| true`, which turns
-Python's exit code 2 for a missing file into a pass. So the guard fails
-open: when it can't give an answer, the command goes through. The cost is
-that a guard that breaks quietly guards nothing, and the command runs as if
-it weren't there.
+command through. The one case that leaves open is a guard that can't start
+at all, such as one whose file is gone. So since then the hook command, the
+line in Claude Code's settings that starts the guard, ends in `|| true`,
+which turns Python's exit code 2 for a missing file into a pass. So the
+guard fails open: when it can't give an answer, the command goes through.
+The cost is that a guard that breaks quietly guards nothing, and the command
+runs as if it weren't there.
 
 ## It missed the command on the next line
 
@@ -138,12 +138,14 @@ push to main, because on a repo that deploys on push, a push to main goes
 live with no review. It also refuses `gh pr merge`, the merge command of
 GitHub's command-line tool, so the agent that wrote a change can't merge it
 too. push_guard's own page says the agent opens a pull request and a person
-merges it. In my setup that's a second Claude Code session, which reviews
-the pull request and then merges it with a script. The script merges only
-when the tests passed, and a change to how a page looks also waits for my
-yes. The guard doesn't see a merge that a script runs: push_guard's page
-lists that under "It does not catch everything". So in my setup the script,
-not the guard, decides when that session may merge.
+merges it. In my setup it's not a person but a second Claude Code session:
+it reviews the pull request and then merges it with a script. The script
+merges only when the tests passed, and a change to how a page looks also
+waits for my yes. The guard only sees the command the session runs, here
+the one that starts the script, and not the `gh pr merge` that the script
+runs inside it. push_guard's page lists that under "It does not catch
+everything". So in my setup the script, not the guard, decides when that
+session may merge.
 
 context_guard guards a session's context, the text the model keeps in view.
 It refuses actions that would fill it: a whole pull request diff, a long
