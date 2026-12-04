@@ -80,8 +80,11 @@ can't get branch protection anyway).
 
 ## Analytics
 
-None, by choice (blog#17). `npm run test:pages` fails if a built page loads a
-tracker. Search Console gives the search numbers.
+None, by choice (blog#17). `npm run test:pages` opens every built page in a
+browser, scrolled to its end, and fails on a request to any host but the
+blog's own (blog#158). The one host allowed is `giscus.app`, for the comments
+under each post. It also fails if a built page's scripts or any built `.js`
+file names PostHog. Search Console gives the search numbers.
 
 ## Deployment
 

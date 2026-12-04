@@ -4,6 +4,26 @@
 // PostHog by name, or a PostHog project key.
 export const tracker = /posthog|phc_/i;
 
+// The hosts other than its own that a built page may call (blog#158). Empty
+// but for a host named with a why: a request to any other host fails
+// tests/analytics.spec.mjs, so an unnamed tracker fails too.
+export const allowedHosts = [
+  {
+    host: "giscus.app",
+    why: "the comments under each post: Comments.astro loads giscus's client.js, which shows the post's GitHub Discussion in an iframe (nginx.conf's CSP names it too)",
+  },
+];
+
+// True when the browser asked a host that is not the page's own (host and
+// port, so a subdomain or another port counts as another host) and not an
+// allowed one. A data: or blob: URL asks no host.
+export function offSite(url, pageUrl) {
+  const { protocol, host } = new URL(url);
+  if (!/^(https?|wss?):$/.test(protocol)) return false;
+  if (host === new URL(pageUrl).host) return false;
+  return !allowedHosts.some(allowed => allowed.host === host);
+}
+
 // The parts of a built page that the browser runs or fetches: each <script>,
 // each src, and each <link>. JSON-LD is left out, because it is data and holds
 // a post's own title. So is the prose, so a post may name PostHog and link to
