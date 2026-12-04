@@ -215,10 +215,26 @@ test("the About page links each public product", () => {
 // a push to sign up. The pack it is about is a public repo of the org.
 const GUARD_POST = "claude-code-hooks-stop-agent-breaking-production";
 
+// How many times `text` names the Kit's page, as a link or as bare text.
+// Another page whose path starts with "kit" is not the Kit's page.
+const kitLinks = text =>
+  (text.match(/buildforge\.cloud\/kit(?![\w-])/g) ?? []).length;
+
+test("a link to the Kit's page counts, and another page's does not", () => {
+  for (const [text, count] of [
+    ["[the page](https://buildforge.cloud/kit)", 1],
+    ["https://buildforge.cloud/kit/ and buildforge.cloud/kit#price", 2],
+    ["https://buildforge.cloud/kit-faq", 0],
+    ["https://buildforge.cloud/kits", 0],
+    ["https://buildforge.cloud/", 0],
+  ])
+    assert.equal(kitLinks(text), count, text);
+});
+
 test("the guard pack post links the Kit's page exactly once", () => {
-  const { body } = bySlug(GUARD_POST);
-  const links = body.match(/buildforge\.cloud\/kit\b/g) ?? [];
-  assert.equal(links.length, 1, `${links.length} links to /kit`);
+  const { data, body } = bySlug(GUARD_POST);
+  const links = kitLinks(`${data.title}\n${data.description}\n${body}`);
+  assert.equal(links, 1, `${links} links to /kit`);
 });
 
 test("the guard pack post links the public guard pack", () => {
@@ -264,21 +280,32 @@ const PUBLIC_REPOS = ["blog", "buildforge-guards"];
 
 // The org repos `text` links that are not public, as "owner/repo". A repo
 // starts under Hysas and moves to the org, so its old address redirects
-// there. GitHub ignores the case of both.
+// there. GitHub ignores the case of both. A sentence's full stop and a
+// clone URL's `.git` are not part of the repo's name.
 const privateRepoLinks = text =>
   [...text.matchAll(/github\.com\/(buildforge-cloud|hysas)\/([\w.-]+)/gi)]
-    .filter(([, , repo]) => !PUBLIC_REPOS.includes(repo.toLowerCase()))
-    .map(([, owner, repo]) => `${owner}/${repo}`);
+    .map(([, owner, repo]) => [
+      owner,
+      repo.replace(/\.+$/, "").replace(/\.git$/i, ""),
+    ])
+    .filter(([, repo]) => !PUBLIC_REPOS.includes(repo.toLowerCase()))
+    .map(([owner, repo]) => `${owner}/${repo}`);
 
 test("a link to a public org repo passes, and one to any other repo fails", () => {
   for (const ok of [
     "https://github.com/buildforge-cloud/blog",
     "https://github.com/buildforge-cloud/buildforge-guards",
     "[the pack](https://github.com/Buildforge-Cloud/BuildForge-Guards/blob/main/docs/compose_guard.md)",
+    "It is at https://github.com/buildforge-cloud/buildforge-guards.",
+    "git clone https://github.com/buildforge-cloud/buildforge-guards.git",
   ])
     assert.deepEqual(privateRepoLinks(ok), [], ok);
   for (const [bad, found] of [
     ["https://github.com/buildforge-cloud/ps-db", "buildforge-cloud/ps-db"],
+    [
+      "git clone https://github.com/buildforge-cloud/ps-db.git",
+      "buildforge-cloud/ps-db",
+    ],
     [
       "https://github.com/buildforge-cloud/buildforge-guards-x",
       "buildforge-cloud/buildforge-guards-x",
@@ -288,9 +315,15 @@ test("a link to a public org repo passes, and one to any other repo fails", () =
     assert.deepEqual(privateRepoLinks(bad), [found], bad);
 });
 
+// The title and description go out in RSS, meta tags and the share card
+// too, so they are read with the body.
 test("no post links to a private repo", () => {
-  for (const { name, body } of posts())
-    assert.deepEqual(privateRepoLinks(body), [], name);
+  for (const { name, data, body } of posts())
+    assert.deepEqual(
+      privateRepoLinks(`${data.title}\n${data.description ?? ""}\n${body}`),
+      [],
+      name
+    );
 });
 
 const strategy = readFileSync(
