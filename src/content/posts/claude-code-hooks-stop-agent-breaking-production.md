@@ -16,24 +16,31 @@ post is about. I read it before it went live.
 
 On 7 July 2026 an AI agent of mine ran `docker compose up` to test
 something. My agents work on the same server that runs my live web apps,
-each in its own copy of a project's code. That copy holds the live app's own
-compose file, and the file gives each container a fixed name. So compose
-didn't start a test copy next to the live app. It recreated the live
-containers, the ones with those names. The live database password only
-reaches the app through the deploy, the GitHub workflow that puts each new
-version live. This run took a throwaway test password instead, from the
-`.env` file in the agent's copy, which compose reads by itself. So the app
-in the new containers couldn't log in to its own database, and the site was
-down for three or four minutes, until a re-run of the deploy put the right
-containers back.
+each in its own copy of a project's code, with the live app's own compose
+file in it. The deploy runs on that server too: a GitHub workflow, run by a
+GitHub Actions runner installed on the server, that checks out each new
+version into a folder named after the project and starts it. Compose names
+a project after the folder it runs in, by the folder's own name and not its
+full path, and the agent's copy sat in another folder with that same name.
+So compose took the live containers for its own. It didn't start a test copy
+next to the live app: it recreated the live containers.
+
+The live database password only reaches the app through the deploy. This
+run took a throwaway test password instead, from the `.env` file in the
+agent's copy, which compose reads by itself. The database's stored data
+still held the live password, because the Postgres image only sets its
+password when that data is first created. So the app in the new containers
+couldn't log in to its own database, and the site was down for three or four
+minutes, until a re-run of the deploy put the right containers back.
 
 ## A rule, then a hook
 
-The first fix was a sentence: never run a project's real compose file, not
-even to test. It went into the instructions file that Claude Code loads into
-every session on that server. A rule like that holds until the first time
-the agent misses it, and I told part of that story in
-[my post on running a team of agents](/posts/building-an-ai-agent-team/).
+The first fix was a sentence: never run a live app's own compose file, not
+even to test. It went into `CLAUDE.md`, the instructions file that Claude
+Code loads into every session on that server. But a rule in a file only
+holds while the agent reads it and follows it.
+[My post on running a team of agents](/posts/building-an-ai-agent-team/)
+has more on why that wasn't enough.
 
 So the rule became a hook. Claude Code can run a small program of mine before
 each action an agent takes, such as a shell command or a file read, and the
@@ -42,10 +49,10 @@ compose_guard. It's one Python file, and it refuses `docker compose up`
 unless the command names a project with `-p` and a compose file with `-f`.
 That's how a test stack is started next to the live one: under a project
 name of its own, from a compose file made for tests. By September the
-template I start each new project from gave every new project a copy. On 25
-September it also went into my user-level Claude Code settings, which every
-session reads, so since then it runs in every session on that server,
-whatever the project.
+template I start each new project from gave every new project its own copy
+of compose_guard. On 25 September it also went into my user-level Claude
+Code settings, which every session reads, so since then it runs in every
+session on that server, whatever the project.
 
 ## The hook that blocked every command
 
@@ -58,24 +65,25 @@ command in that session was refused.
 
 The guard itself never refused that way. It prints a small JSON answer that
 says "deny", and then ends with exit code 0, as a success. So since then
-each hook command, the line in Claude Code's settings that starts a guard,
+the hook command, the line in Claude Code's settings that starts the guard,
 ends in `|| true`. That only comes into play when the guard doesn't run to
-its end, because its file is missing or Python stops on an error in it, and
-it turns that failure into a pass. So every guard fails open: when it can't
-give an answer, the command goes through. The cost is that a guard that
-breaks quietly guards nothing, and the command runs as if it weren't there.
+its end, because its file is missing or Python stops on an error in it. Then
+`|| true` turns that failure into a pass. So the guard fails open: when it
+can't give an answer, the command goes through. The cost is that a guard
+that breaks quietly guards nothing, and the command runs as if it weren't
+there.
 
 ## It missed the command on the next line
 
-At the end of November I moved the guards out of my own setup and into a
-public pack,
+At the end of November I moved compose_guard, and three other guards I'd
+written by then, out of my own setup and into a public pack,
 [buildforge-guards](https://github.com/buildforge-cloud/buildforge-guards),
 so anyone who runs Claude Code can use them. BuildForge is my one-person
-studio. An AI agent did the move, each step from a GitHub issue, and a
-second agent reviewed each pull request before it was merged. The move
-started with a review of compose_guard against the rule it was written for,
-never to run a project's real compose file, and that review found commands
-it should have refused and didn't.
+studio. An AI agent did the move, working through one GitHub issue per
+step, and a second agent reviewed each pull request before it was merged.
+The move started with a review of compose_guard against the rule it was
+written for, never to run a live app's own compose file, and that review
+found commands it should have refused and didn't.
 
 An agent's shell command can run over several lines. The guard cut it into
 separate commands at `;`, `&&` and the like, and checked how each one
@@ -90,9 +98,11 @@ no sign that an agent ever got a command past it that way.
 
 The fixes went out on the pack's first day, 30 November 2026, in three
 releases. The first two also listed, in the repo's README, what the guard
-still let through. The third made it refuse those too: any `docker run`,
-`docker compose stop`, which takes a whole live app down, the old
-`docker-compose` spelling, and the same commands inside `bash -c '...'`.
+still let through. The third made it refuse those too. `docker run` is now
+refused every time. `docker compose stop`, which takes a whole live app
+down, gets the same rule as `up`: refused unless the command names its own
+project and file with `-p` and `-f`. The same goes for the old
+`docker-compose` spelling, and for these commands inside `bash -c '...'`.
 
 Then one fix went too far. The issue for that third release also asked the
 guard to refuse `docker start`, and the agent did what it asked. But
@@ -108,13 +118,14 @@ Each guard now has a page of its own in the repo, and each page has a list
 called "It does not catch everything". compose_guard's list includes
 `docker stop` on a container by name (outside compose, the guard only
 refuses commands that make a new container, such as `docker run`), a command
-sent to another machine over `ssh`, and `-p` with an `-f` that names the
-live compose file itself: the file's fixed container names stay the same
-under any project name, so the test containers aren't kept apart from the
-live ones. A project can list its live compose files in a small settings
-file the guard reads, and then that is refused too. The page also names a
-safe command it refuses anyway: `docker compose --dry-run up`, which changes
-nothing.
+sent to another machine over `ssh`, and a command with `-p` whose `-f`
+points at the live compose file itself. My live compose files give some
+containers a fixed name, which doesn't change with the project name, so a
+test stack started from one still runs into the live containers. A project
+can list its live compose files under `protected_compose_files` in
+`.claude/guards.json`, a settings file the guard reads, and then that is
+refused too. The page also names a safe command it refuses anyway:
+`docker compose --dry-run up`, which changes nothing.
 
 ## Four guards, and one that refuses every write
 
@@ -125,13 +136,17 @@ because the agent's part ends at the pull request, and a person merges it.
 
 context_guard refuses actions that would fill a session's context, the text
 the model keeps in view: a whole pull request diff, a long file read in
-full, or a file the session writes itself, since the file's text goes into
-that view too. memory_nudge acts when the agent saves a memory: a small
-Markdown file in Claude Code's memory folder that later sessions read back,
-so a lesson outlives the session. The first time the agent writes each
-memory file in a session, the guard refuses the write once and asks whether
-a test or a hook could enforce that lesson instead of the agent remembering
-it. The second try goes through.
+full, and any file the session writes, since the file's text goes into that
+view too. The session can still get files written: it has Claude Code start
+a helper agent, a subagent, to write them. The guard lets a subagent's
+writes through, and their text stays out of the main session's view.
+
+memory_nudge acts when the agent saves a memory: a small Markdown file in
+Claude Code's memory folder that later sessions read back, so a lesson
+outlives the session. The first time the agent writes each memory file in a
+session, the guard refuses the write once and asks whether a test or a hook
+could enforce that lesson instead of the agent remembering it. The second
+try goes through.
 
 Each guard is one Python file with no packages outside the standard library,
 and each has its own tests. The pack is MIT licensed. Three of the guards
@@ -147,22 +162,21 @@ The first adds the pack's repo as a place to install plugins from, which
 Claude Code calls a marketplace. The second installs the plugin by its own
 name, then `@` and the marketplace's name, and here the two are the same.
 
-context_guard isn't in the plugin, because it refuses every file write the
-session makes itself, so a session that writes its own code can't write
-anything. It fits a session that has Claude Code start a helper agent, a
-subagent, to write the files. The guard lets a subagent's writes through,
-and their text stays out of the main session's view.
+context_guard isn't in the plugin, because a session that writes its own
+code, as most do, would be refused every write.
 
 ## A kit that isn't built
 
-The pack is one part of the BuildForge Kit, which doesn't exist yet.
+The guard pack is also meant to be one part of a bigger, paid bundle, the
+BuildForge Kit, and the Kit doesn't exist yet.
 [The Kit's page](https://buildforge.cloud/kit) lists three parts: the
 project template I start from, these guards with my other safety checks
 (such as a scan for secrets on every commit), and a playbook with what it
 costs each month to build and run products with AI agents, what broke and
 why. It would cost about 39 USD, once. The page is a test of whether anyone
-wants it: it counts e-mail addresses, and with fewer than 50 in the 14 days
-after it went live, I don't build it. Those 14 days end on 16 December 2026.
+wants it. It has a form for an e-mail address, and with fewer than 50
+addresses in the 14 days after it went live, I don't build it. Those 14 days
+end on 16 December 2026.
 
 On 16 December I count. Under 50, the Kit stops there, and each address gets
 one e-mail saying so. The guard pack is public and MIT licensed already, so
