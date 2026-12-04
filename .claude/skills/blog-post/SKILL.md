@@ -101,7 +101,7 @@ trap given the subject matter looks like technical documentation from a distance
   mechanical enforcement of "not a tutorial" — tone alone drifts, this rule doesn't.
 - **Externalize raw artifacts, don't inline them.** Long terminal output, full
   diffs, or verbose logs don't belong pasted into the narrative — link to the
-  commit/PR (only for this repo, the one public one — see the colophon note below)
+  commit/PR (only for this repo or the guard pack, the public ones — see the colophon note below)
   or summarize the shape of it in prose instead of dumping it.
 - **Select facts by what they changed, not by whether they're true.** A detail
   earns its place if it changed my thinking, or if it shows what the work actually
@@ -384,10 +384,13 @@ post" section — re-read it if unsure, don't assume the schema from memory):
   production build after its time. Until then production has no page for it
   at all, while `npm run dev` shows it as normal. CLAUDE.md's "Writing a post"
   section has the details and the 15-minute margin; read it before scheduling.
-- If the post links to a specific commit/PR in this blog's own repo (the org's
-  only public one), that's fine per the site's `/colophon` page — don't link to
+- If the post links to a specific commit/PR in this blog's own repo, or to the
+  guard pack (`https://github.com/buildforge-cloud/buildforge-guards`, public
+  since 2 Dec 2026, blog#159), that's fine per the site's `/colophon` page — don't link to
   or quote from any other buildforge.cloud repo, since those are private and the
   colophon explicitly says raw session/repo detail isn't published here.
+  `PUBLIC_REPOS` in `tests/posts.test.mjs` names the public ones, and the test
+  fails on a post link to any other.
 - **Don't link a reader straight at a live app that's gated behind Cloudflare
   Access** (`budget.buildforge.cloud`, `luna.buildforge.cloud`, and any future
   app on the same pattern — see the global CLAUDE.md's "Multi-user identity
@@ -407,7 +410,9 @@ post" section — re-read it if unsure, don't assume the schema from memory):
   Chrome Web Store page; its repo is private, blog#70). The identity block's
   product links use the first four.
   [buildforge.cloud](https://buildforge.cloud) is also a fine generic fallback
-  link. Recheck this list before linking anything new; it'll
+  link. The Kit's page (`https://buildforge.cloud/kit`) is public: the guard
+  pack post links it once, as information, not a sign-up push (blog#159).
+  Recheck this list before linking anything new; it'll
   drift as projects go public or get gated.
 - Before treating the draft as done, run it against **both** the "AI writing tells
   to avoid" and the "Structural tells" sections above — check for em dashes
