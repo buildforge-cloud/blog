@@ -41,8 +41,8 @@ const bySlug = slug => {
 };
 
 // The queued posts, oldest first, each at 07:00 UTC so the 07:05 scheduled
-// deploy publishes it (blog#9), with the issue STRATEGY.md's Now names it
-// by. A post leaves this list when it is live and Now drops it.
+// deploy publishes it (blog#9), with its issue, which STRATEGY.md's Now
+// must not name (blog#162). A post may leave this list once it is live.
 // blog#106 moved the journey post (blog#104) to 24 Nov and every other one
 // a week later.
 const QUEUED = [
@@ -360,14 +360,29 @@ const stepsOf = section => {
   return steps.join("\n");
 };
 
-test("STRATEGY.md's Now names the queued posts", () => {
+// Whether text names an issue ("blog#59"), also as "blog#59's", but not
+// as part of a longer number ("blog#590").
+const namesIssue = (text, issue) => new RegExp(`${issue}(?!\\d)`).test(text);
+
+test("namesIssue reads blog#59 and blog#59's, not blog#590", () => {
+  assert.equal(namesIssue("1. A post (blog#59).", "blog#59"), true);
+  assert.equal(namesIssue("1. Add it to blog#59's post.", "blog#59"), true);
+  assert.equal(namesIssue("1. A reading (blog#590).", "blog#59"), false);
+});
+
+// A queued post is written and merged, so it is no longer work to do: Now
+// names none of them (blog#162). Before blog#162 this test asked the
+// opposite, and the executive kept offering done post steps.
+test("STRATEGY.md's Now names no queued post", () => {
   const start = strategy.indexOf("\n## Now");
   assert.notEqual(start, -1, "no ## Now section");
   const now = stepsOf(
     strategy.slice(start, strategy.indexOf("\n## ", start + 1))
   );
-  for (const [, , issue] of QUEUED)
-    assert.match(now, new RegExp(`${issue}\\b`), `Now does not name ${issue}`);
+  const named = QUEUED.map(([, , issue]) => issue).filter(issue =>
+    namesIssue(now, issue)
+  );
+  assert.deepEqual(named, [], "Now names a queued post's issue");
 });
 
 test("STRATEGY.md stays at 80 lines or fewer", () => {
