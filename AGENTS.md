@@ -10,10 +10,11 @@ user's global, cross-project instructions) for the shared server/deploy conventi
 That file is the source of truth for anything spanning multiple projects (Traefik,
 the self-hosted runner, Cloudflare); this file only covers what's specific to `blog`.
 
-**This repo is the org's only public repo** (every other buildforge.cloud repo is
-private). That's a real, deliberate decision, not an oversight — see "Comments"
-below for why, and `~/.claude/CLAUDE.md`'s "Public repos and the self-hosted runner"
-section for the org-wide runner-policy consequence it had (already fixed, but
+**This repo is public, on purpose** — see "Comments" below for why. Every
+other buildforge.cloud repo is private but one: buildforge-guards, the guard
+pack, public since 2 Dec 2026 (blog#159), so a post may link it. The runner
+rule holds for both. See `~/.claude/CLAUDE.md`'s "Public repos and the
+self-hosted runner" section for the org-wide runner-policy consequence it had (already fixed, but
 **read that section before adding any new workflow to this repo** that might run on
 `self-hosted` — a public repo takes PRs from anyone, and a `pull_request`-triggered
 self-hosted job would be reachable by a stranger).
@@ -29,8 +30,13 @@ No admin panel / CMS — this is a git-based static site. To publish:
    above every newer one on the front page, and `tests/front-page.spec.mjs`
    (in `npm run test:pages`) fails when `/` and `/posts/` start with
    different posts. `tests/posts.test.mjs` (in `npm test`) fails on an em
-   dash in any post or page, a post link to a buildforge-cloud repo other
-   than `blog`, and a queued post whose date, `draft` or `featured` changes.
+   dash in any post or page, a link in a post's title, description or body
+   to an org repo not in its `PUBLIC_REPOS` (`blog`, `buildforge-guards`; a
+   repo that goes public gets a line there and a near-miss pair test), and a
+   queued post whose date, `draft` or `featured` changes. The studio is
+   Buildforge, small f (Stefan, 2026-11-18), and the test holds the guard
+   pack post to it; the About page, `STRATEGY.md`, the blog-post skill and
+   `src/i18n/lang/en.ts` still write BuildForge.
    Its `QUEUED` list pins each queued post from the 24 Nov one on, at least a
    week apart, with the issue STRATEGY.md's Now must name: a new queued post
    gets a line there, and leaves it when it is live and Now drops it. The test
@@ -145,6 +151,10 @@ the morning it goes live. To check one before merge, give it a past
 `pubDatetime`, `npm run build`, `npx playwright test`, then restore the date
 (blog#92 did this for two posts).
 
+A post tied to a dated event outside the weekly queue (the Kit's test, which
+ends 16 Dec) is dated when it is written and goes live at its merge, after
+Stefan's yes. It gets no `QUEUED` line and no Now step (blog#159).
+
 GitHub can start a scheduled run late when Actions is busy, and it turns schedules
 off in a public repo after 60 days with no repository activity. If a scheduled
 post has not appeared, check the Actions tab for the 07:05 run first.
@@ -180,8 +190,9 @@ fails when `about.md` loses one of those links or its address changes
 does not link each one. `RETIRED` holds old names and hosts, and
 `tests/posts.test.mjs` fails when a post, a page, a LinkedIn draft in
 `docs/linkedin/` or `strategy/STRATEGY.md` uses one, in any case and across a
-line wrap. That includes a historical mention ("it was called ..."), so a post
-or an `_Update_` line that must name an old one needs an exception in that test
+line wrap. It also holds "Buildforge Gulbrandsen": the studio is Buildforge
+alone, never with the surname (blog#159). That includes a historical mention
+("it was called ..."), so a post or an `_Update_` line that must name an old one needs an exception in that test
 first. A renamed or moved product: its new line in `PRODUCTS`, its old name or
 host in `RETIRED`, then the grep above.
 
@@ -200,8 +211,8 @@ discussion category), embed/theme-sync logic in `src/components/Comments.astro`.
 
 **Giscus requires the backing repo to be public** — visitors can't see or post
 comments on a private repo's Discussions, it just silently shows nothing. That's the
-entire reason this repo is public and every other buildforge.cloud repo isn't (a real
-decision made and confirmed with the user 2026-08-07, not an accident).
+entire reason this repo is public (a real decision made and confirmed with the user
+2026-08-07, not an accident).
 
 **The giscus GitHub App must be installed on the repo separately from any code
 change** — visit https://github.com/apps/giscus → Install → buildforge-cloud org →
@@ -329,6 +340,17 @@ tracker. Prose and JSON-LD are not checked, so a post may name one.
 `tests/analytics.mjs` holds the rule; `tests/analytics.test.mjs` (in
 `npm test`) checks it, and fails if `nginx.conf` names a tracker's host. The
 evidence is in `docs/ENGINEERING_LOG.md`.
+
+Since blog#158 the spec also opens every sitemap page, the 404 page and search
+with results, scrolls each to the end, and fails on a request to any host but
+the page's own (host and port, so a subdomain counts as another host; `data:`
+and `blob:` ask none). `allowedHosts` in `tests/analytics.mjs` is the allow
+list, each with a why; its one entry is `giscus.app`. A new third-party host
+(a font CDN, an embed) needs an entry first, or every page that loads it
+fails. The spec aborts every request to another host, allowed ones too, so no
+beacon fires and what giscus's iframe loads is not checked. A fixture test
+adds a `<script>` from `stats.example` to the built home page and fails if the
+check misses it.
 
 ## Deployment
 
