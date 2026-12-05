@@ -1996,3 +1996,28 @@ The decisions the post and the tests do not say:
   rounds and their lists are in the PR.
 - The blog-post skill now names the guard pack and the /kit page as
   linkable. `changes.d/153.md` is folded into CLAUDE.md.
+
+## 2026-12-05 — Done post steps leave STRATEGY.md's Now (#162)
+
+**What.** Four of Now's five steps were posts already written and merged
+with their dates. STANDING YES kept offering them as open work: 22 times in
+7 days. They leave Now, and step 4 stays as the only step, renumbered 1:
+
+- Now 1, 24 Nov to 8 Dec: blog#104, blog#58, blog#59.
+- Now 2, 15 to 29 Dec: blog#60, blog#68, blog#69.
+- Now 3, 5 to 19 Jan: blog#70, blog#72, blog#73.
+- Now 5, 26 Jan to 23 Feb: blog#75, blog#92, blog#93, blog#81, blog#82.
+- Stays: Vedlikeholdsloggen 1.3's 1 Dec reading in the 17-downloads post
+  (blog#156). It now names blog#156, not "blog#73's post".
+
+**The test turned round.** `tests/posts.test.mjs` asked that Now's steps
+name every queued post's issue (blog#75), so the issue's change alone failed
+`npm test`. It now asks the opposite: Now names no issue in `QUEUED`. Before
+the STRATEGY.md edit it failed listing all 14 issues, blog#73 among them
+(from step 4's old wording). A pair test pins how an issue is read:
+`blog#59` and `blog#59's` name blog#59, and `blog#590` does not. Removing
+that `(?!\d)` failed only the pair test. This was Assumed question 1 on the
+issue: Stefan may pick deleting the test instead, or keeping blog#75's rule.
+
+`QUEUED` still pins each post's date. blog#104 and blog#58 are live and stay
+in it: a live post may leave the list but need not.
