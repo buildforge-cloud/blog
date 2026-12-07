@@ -38,11 +38,14 @@ No admin panel / CMS — this is a git-based static site. To publish:
    pack post to it; the About page, `STRATEGY.md`, the blog-post skill and
    `src/i18n/lang/en.ts` still write BuildForge.
    Its `QUEUED` list pins each queued post from the 24 Nov one on, at least a
-   week apart, with the issue STRATEGY.md's Now must name: a new queued post
-   gets a line there, and leaves it when it is live and Now drops it. The test
-   reads only Now's numbered steps (a step may wrap onto indented lines), so
-   an issue named only in the section's intro line or `Source:` note fails it
-   (blog#75).
+   week apart, with its issue: a new queued post gets a line there, and may
+   leave it once it is live. A written post is not work to do, so the test
+   fails when STRATEGY.md's Now names the issue of any post in `QUEUED`
+   (blog#162; until then it asked Now to name each one, and written posts
+   kept coming back as open steps). It reads only Now's numbered steps (a
+   step may wrap onto indented lines), so the intro line and `Source:` note
+   may cite a queued post. `blog#59` and `blog#59's` count as naming #59,
+   `blog#590` does not.
 2. Preview: `npm run dev` → https://dev.buildforge.cloud/absproxy/5177/ (live reload),
    or `npm run build && npm run preview` for an exact production build.
 3. Write it with `draft: false` from the start. This theme hides drafts in
@@ -126,7 +129,8 @@ readers, next three steps ("Now"), what it will not do, and how it is
 measured. It is reviewed once a month and has no status line: the merge after
 Stefan's yes is the approval. Keep it at 80 lines or fewer, with a `Source:`
 note under each section. A "Now" step is work not yet done, never a decision
-that "Open questions" already asks. When a post issue or a decision changes
+that "Open questions" already asks. A written, queued post is done, so it is
+not a step (blog#162). When a post issue or a decision changes
 the goal or the readers, change that file in the same PR.
 
 **To schedule a post**, set `pubDatetime` to the future time and merge it as

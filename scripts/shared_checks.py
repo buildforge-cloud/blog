@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pin the checks every project shares to a release of buildforge-starter.
+"""Pin the checks every project shares to a release of buildforge-starter, or of the repo that releases one.
 
     python3 scripts/shared_checks.py                                  # verify (CI: secrets.yml)
     python3 scripts/shared_checks.py update check_secrets 1.1.0       # a project moves its pin
@@ -13,21 +13,13 @@ changed nothing.
 ## Why this exists
 
 ⚠️ **A project used to get a COPY of each shared check, and the copy then
-lived alone.** A fix reached it only by one hand-filed issue per repo --
-buildforge-starter#48 became three issues, three workers and three reviews --
-and by then the scanner was three versions in three repos, with two more
-repos holding a different scanner altogether. Now a shared check lives ONCE,
-here, with a `__version__`; a project pins a release and holds exactly those
-bytes; moving is one command and one PR; a hand edit is a red CI check
-(buildforge-starter#50).
-
-⚠️ **Still a file in every repo, on purpose.** The pre-commit hook must run
-offline, in well under a second, on python3 alone, so the scanner has to be
-on disk. Every way to share it without a copy was tried live on 2026-09-28,
-and each one reaches CI only: a private repo's reusable workflow is refused
-to the other repos (the Actions "Access" setting is `none`); a public repo's
-works, but the hook still needs the file; and `pip install` from a git tag
-fails with no token and with CI's own, which reads only its own repo. 📖
+lived alone**: a fix reached it only by one hand-filed issue per repo, and by
+then the scanner was three versions in three repos. Now a shared check lives
+ONCE, here, with a `__version__`; a project pins a release and holds exactly
+those bytes; moving is one command and one PR; a hand edit is a red CI check.
+⚠️ **Still a file in every repo, on purpose**: the pre-commit hook must run
+offline, in well under a second, on python3 alone, and every way to share the
+scanner without a copy reached CI only (tried live on 2026-09-28). 📖
 docs/ENGINEERING_LOG.md, buildforge-starter#50.
 
 ## A project: adopt, move
@@ -36,9 +28,9 @@ A project made by `scripts/init.py` already holds the lock and the release it
 names. A repo with no lock yet adopts with these commands:
 
     gh api -H "Accept: application/vnd.github.raw" \\
-      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.13.7" \\
+      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.0" \\
       > scripts/shared_checks.py
-    python3 scripts/shared_checks.py update shared_checks 1.13.7 \\
+    python3 scripts/shared_checks.py update shared_checks 1.16.0 \\
       --source https://github.com/buildforge-cloud/buildforge-starter.git
     python3 scripts/shared_checks.py update shell_reader 1.0.0
     python3 scripts/shared_checks.py update fetch_first 1.10.1
@@ -54,47 +46,36 @@ names. A repo with no lock yet adopts with these commands:
 `secrets` is `.github/workflows/secrets.yml`, which runs the scanner and this
 file on every push; `pre-commit` is `.githooks/pre-commit`, which runs the
 scanner on each commit of a clone that ran the last line. ⚠️ **Since 1.6.0
-both are pinned releases too** (buildforge-starter#166): each repo used to
-copy them by hand, and a fix reached it only by one more copy. A file that
-cannot hold a Python line declares its version as a comment line,
-`# __version__ = "x.y.z"`. `update` gives a file its release's executable
-bit, and the pin fails a hook that lost it, which git would skip. A repo that
-held a copy takes the release over it, in one PR.
+both are pinned releases too** (buildforge-starter#166), and a repo that held
+a copy takes the release over it. A file that cannot hold a Python line
+declares its version as a comment line, `# __version__ = "x.y.z"`. `update`
+gives a file its release's executable bit, and the pin fails a hook that lost
+it, which git would skip.
 
 ⚠️ **Since check_secrets 2.0.0 the scanner runs gitleaks** (buildforge-starter#307):
-`secret_rules` is `scripts/secret_rules.toml`, the rules it hands gitleaks,
-a release of its own; `--fetch` caches the pinned gitleaks once per machine
-(the hook never fetches, and refuses until it is there); `secrets` 2.0.0
-fetches it in CI. A repo moving from 1.x takes all three, in one PR.
-Since check_secrets 2.2.0, which gitleaks and its fetch are `gitleaks_pin`,
-`scripts/secretslib/gitleaks_pin.py`, a release of its own: a repo takes it
-with the scanner, which refuses without it (buildforge-starter#322);
-check_secrets 2.3.0 needs gitleaks_pin 1.1.0 (buildforge-starter#331),
-and check_secrets 2.4.0 and later need 1.2.0 (buildforge-starter#336).
-Since check_secrets 2.5.0 the run of gitleaks on each text is a second
-part, `gitleaks_run`, `scripts/secretslib/gitleaks_run.py`, moved out of
-the scanner whole: a repo takes both, and 2.5.0 needs it
-(buildforge-starter#403).
+`secret_rules` is `scripts/secret_rules.toml`, the rules it hands gitleaks;
+`--fetch` caches the pinned gitleaks once per machine (the hook never
+fetches, and refuses until it is there); `secrets` fetches it in CI. The
+rules, which gitleaks, and its run on each text are releases of their own,
+the last two `gitleaks_pin` and `gitleaks_run` (`scripts/secretslib/`), and
+the scanner refuses without them; which release needs which: its `__needs__`
+line, and buildforge-starter's `docs/SECRET_SCANNER.md`.
 
 ⚠️ The shared jobs' `runs-on` line, which `secrets.yml` now brings and
-`docs-checks.yml`'s `docs` job copies by hand:
-it puts the job on the home machine in a private repo, where GitHub starts no hosted
-job (billing, 2026-10-13), and on GitHub's runner in a public repo and for a
-fork's pull request (since 1.2.0, buildforge-starter#123), and for any run
-of a Dependabot branch, whose package bump nobody reviewed (since 1.3.0,
-buildforge-starter#129). Since 1.4.0 it matches `dependabot/`, Dependabot's
-own prefix, so a person's `dependabot-...` branch keeps its checks, and this
-file refuses a `.github/dependabot.yml` that sets `pull-request-branch-name`,
-which would rename Dependabot's branch past it (buildforge-starter#134).
+`docs-checks.yml`'s `docs` job copies by hand: it puts the job on the home
+machine in a private repo, where GitHub starts no hosted job (billing,
+2026-10-13), and on GitHub's runner in a public repo, for a fork's pull
+request and for any run of a branch under `dependabot/`, Dependabot's own
+prefix, whose bump nobody reviewed (buildforge-starter#123, buildforge-starter#129).
+So this file refuses a `.github/dependabot.yml` that sets
+`pull-request-branch-name`, which would rename that branch past it
+(buildforge-starter#134).
 Since 1.5.0 the line puts a private repo's run on `home-light`, not `home`:
-one runner on the same home machine for these jobs of seconds, which waited
-10-20 minutes there behind long test jobs (buildforge-starter#153). Copy the
-line again into the `docs` job. A repo made from
-buildforge-starter also holds the tests that pin the line: apply
-buildforge-starter#153's change to `tests/_runner_switch.py` (its new `LIGHT_SWITCH`) and to the tests
-that read it, `tests/test_workflow_ceilings.py`, `tests/test_secrets.py`,
-`tests/test_claude_rules.py` and a web project's
-`backend/tests/test_deploy_workflows.py`, or its `docs` job fails.
+one runner on the same home machine for these jobs of seconds
+(buildforge-starter#153). Copy the line again into the `docs` job. A repo
+made from buildforge-starter also holds the tests that pin the line: apply
+buildforge-starter#153's change to `tests/_runner_switch.py` (its new
+`LIGHT_SWITCH`) and to the tests that read it, or its `docs` job fails.
 Moving to a new release is one command for each part that moved, all
 committed as one PR; the starter's README names every part a scanner
 release brings (since 1.7.3, buildforge-starter#309):
@@ -102,88 +83,61 @@ release brings (since 1.7.3, buildforge-starter#309):
     python3 scripts/shared_checks.py update check_secrets 2.5.1
 
 ⚠️ **Since 1.8.0 a job whose tests need gitleaks runs the fetch before
-them** (buildforge-starter#320, from profile-homepage#72): with check_secrets
-2.0.0 or later pinned, this file refuses a job in `.github/workflows/` whose
-suite reaches a test naming `.githooks` or `check_secrets` with no `python3
-scripts/check_secrets.py --fetch` before it in the job that nothing can skip.
-Moving to 1.8.0 can turn the repo's `secrets.yml` red until such a job gets
-the step: the refusal names the workflow, the job, the command and the tests.
-Since 1.9.0 that check is `fetch_first`, `scripts/secretslib/fetch_first.py`,
-a release of its own whose docstring says what a suite reaches. This file
-loads it only where the scanner runs gitleaks, runs only the release the
-lock pins, and there refuses without it (buildforge-starter#343). Since
-fetch_first 1.1.0 a fetch counts only where the shell stops at its
-failure and its `if:` is as wide as the tests' step's, and a test that
-needs no gitleaks says so on a comment line (buildforge-starter#339); since
-fetch_first 1.3.0 in its header, and an `if:` is read in each state of the
-run, `!failure()` too (buildforge-starter#362); since fetch_first 1.4.0
-a `set -e` only where it surely runs, a `trap` on EXIT or ERR, a step that
-moves `HOME` or `XDG_CACHE_HOME`, and `|| exit 1` (buildforge-starter#361);
-since fetch_first 1.5.0 a cleanup `trap`, `|| { ...; exit 1; }`, git's
-abbreviated options, a docstring above the header's marker, and what a
-step writes to `$GITHUB_ENV` (buildforge-starter#374); since fetch_first
-1.6.0 a CRLF header in linear time, a run's states in the order it passes
-them, and a `$GITHUB_ENV` move mended only by a fetch sure to run (the same issue,
-from the review of recall#231); since fetch_first 1.7.0 a rescue group's
-bare `exit` only as its first command, and its `exec`, `return`, `.`,
-`source` or a step's function, `BASH_ENV` only where it is set, and
-python's `-bW` and coverage's `--module` (buildforge-starter#383, from the
-review of luna-ios#73); since fetch_first 1.8.0 `builtin eval`, `trap` and
-`set`, an `exit` the step defines or `enable -n` turns off, `BASH_ENV` on a
-`shell:` line, an ERR trap that sets `+e`, `HOME=` for `printenv`, and no
-exit from a group's subshell (buildforge-starter#385, from the reviews of
-agent-os#506 and vedlikeholdsloggen#312); since fetch_first 1.9.0 python's
-`-XW`, `BASH_FUNC_` on a `shell:` line, and a `BASH_ENV` or `BASH_FUNC_` an
-earlier step names, writes by any line to `$GITHUB_ENV`, or an action outside
-a few of GitHub's may write (buildforge-starter#388,
-from the review of luna-ios#81). Since 1.10.0 this
-file runs the very bytes of the part it hashed, registered as an import
-would be, refuses it once with one fix, and never places it in another
-folder: `--into` is refused, and a placed pin goes back to its path
-(buildforge-starter#347). Since 1.11.0 that holds for every part another
-pinned file loads by its path: the scanner, its rules, this file, the
-hook, the pinned workflows and their parts (buildforge-starter#374), and
-since 1.11.3 `runner_tools`, which a target's workflows run
-(buildforge-starter#385). Since 1.12.0 the fetch check is two parts, the
-second `shell_reader`, `scripts/secretslib/shell_reader.py`, which reads a
-step's script as bash would: moved out of fetch_first 1.10.0 whole, with no
-change to what is refused. This file hashes and runs each as it did the one,
-the reader first, and refuses in one run each part that is missing or not its
-release; a repo takes the three together (buildforge-starter#372).
+them** (buildforge-starter#320): with check_secrets 2.0.0 or later pinned,
+this file refuses a job in `.github/workflows/` whose suite reaches a test
+naming `.githooks` or `check_secrets` with no `python3
+scripts/check_secrets.py --fetch` before it in the job that nothing can skip,
+and names the workflow, the job, the command and the tests. The check is
+`fetch_first` and `shell_reader` (`scripts/secretslib/`), releases a repo
+takes with this file, which runs them only there, the reader first, as the
+very bytes the lock pins, and refuses in one run each that is missing or not
+its release (buildforge-starter#343, buildforge-starter#372). What a fetch
+counts as: buildforge-starter's `docs/SECRET_SCANNER.md`; how a test that
+needs no gitleaks says so: `fetch_first`'s docstring.
 
 ⚠️ **Since 1.13.0 a pinned file names the parts it needs**, on a line of its
 own, `__needs__ = "gitleaks_pin 1.2.0, secret_rules 1.9.0"`: each with the
 oldest release that serves it. This file refuses a lock that pins such a part
-older, or not at all, and names the `update` (buildforge-starter#352): 1.12.1
-said OK to a repo that took check_secrets 2.4.0 without gitleaks_pin, and to
-one that dropped the part from its lock and edited it. A need marked `if
-pinned` binds only a repo whose lock pins the part. The needs are read only
-between releases: a file that is not its release is refused as that, once.
-`update` names each need its new lock leaves unmet, and still exits 0.
-Since then a project `init.py` made pins `status`, `test_init_script` and
-`test_secrets` too, which move with the scanner; other repos hold none.
-Since 1.13.2 also the `initlib` helpers `status` imports, which take no
-`--into`, and a pin with no version is no release (buildforge-starter#415, #416).
-Since 1.13.5 also `tests/_pinned.py`, `_pinned`, which decides which of the
-scanner's cases a project skips: they need it, and it takes no `--into`
-(buildforge-starter#423, from agent-os#511).
-Since 1.13.6 also `audit_gate`, which the web template's `test-gates.yml`
-runs at `parts/audit_gate.py` (buildforge-starter#448).
+older, or not at all, and names the `update` (buildforge-starter#352). A need
+marked `if pinned` binds only a repo whose lock pins the part. The needs are
+read only between releases: a file that is not its release is refused as
+that, once. `update` names each need its new lock leaves unmet, and still
+exits 0. A project `init.py` made also pins `status`, the `initlib` helpers it
+imports, the scanner's tests and the skip rule they import, `_pinned`, which
+move with the scanner as the starter's README says; other repos hold none.
 
 ⚠️ **`update shared_checks` is run by the OLD copy**, which writes the pin
-as the old release knew it (buildforge-starter#172): 1.5.0 knew no
-`executable`. Since 1.7.0 a copy that replaced itself hands the same command
-to the new copy, which writes its own pin. A copy before 1.7.0 cannot, so
-after moving from one, run the same `update` once more. And this file
-refuses an executable file whose pin does not say so, naming the `update`
-that fixes it.
+as the old release knew it (buildforge-starter#172). Since 1.7.0 a copy that
+replaced itself hands the same command to the new copy, which writes its own
+pin; after moving from an older copy, run the same `update` once more. This
+file refuses an executable file whose pin does not say so, naming the
+`update` that fixes it.
 
 ⚠️ **A runtime part goes where the app is built from, so the repo names the
 folder**: `update cf_access 1.0.0 --into backend/app` (`api/app` in
 cycle-monitor). The lock marks the pin `placed`, and every later `update`
 keeps that folder; without `--into`, a part lands at the release's own path
 (`parts/cf_access.py`), where no image would hold it. Since 1.1.0
-(buildforge-starter#68); `parts/cf_access.py` says the rest.
+(buildforge-starter#68); `parts/cf_access.py` says the rest. ⚠️ **A part
+another pinned file loads by its path takes no `--into`**, and a placed pin
+goes back to that path: `LOADED_AT_ITS_PATH` below names each, and what loads
+it (since 1.10.0 and 1.11.0, buildforge-starter#347, buildforge-starter#374).
+
+⚠️ **Since 1.14.0 a part may be released in another repo**
+(buildforge-starter#536): `compose_guard` lives in buildforge-guards, which
+tags each release `v<version>` and holds no lock. Its pin names that repo,
+the tag and the part's path there (`source`); `update` takes the tag from
+it, and the lock's own source stays this repo. A repo takes such a part once
+with `update compose_guard 0.1.0 --from <its git URL> --path
+guards/compose_guard.py --into .claude/hooks`, and after that with no flag.
+`release` refuses it here: it is changed and tagged in its own repo.
+⚠️ **Since 1.15.0 its version is that repo's release, not the file's**
+(buildforge-starter#576): the pack tags its guards together, and a guard
+declares its own version (compose_guard 0.3.1 at v0.6.0). So the check
+compares the pin's tag, `v<version>`, and the file must declare a version.
+⚠️ **But a need on such a part names the part's own version**, the one the
+file declares (since 1.16.0, buildforge-starter#585). And one name is one
+part: `--from` is refused for a name the starter's own part holds.
 
 ## buildforge-starter: release
 
@@ -218,7 +172,7 @@ import sys
 import tempfile
 import types
 
-__version__ = "1.13.7"
+__version__ = "1.16.0"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCK = ROOT / "scripts" / "shared-checks.lock"
@@ -268,10 +222,20 @@ def is_release(data: bytes | None, runnable: bool, pin: dict) -> bool:
     ⚠️ **And one with no version**: `release` pins none, and 1.13.1 took a
     file that declares none, pinned with none, for the release, then failed
     with a KeyError where it named the version (buildforge-starter#416).
+    ⚠️ **A part another repo releases is compared by its tag**: that repo's
+    release is not in the file, so the pin's `source` tag must be
+    `v<version>` (buildforge-starter#576). ⚠️ **And a source with no repo or
+    path is no release** (buildforge-starter#585): the check read only its
+    tag, and passed a pin `update` then refused.
     """
     version = declared_version(data) if data is not None else None
-    return version is not None and hashlib.sha256(data).hexdigest() == pin.get("sha256") and (
-        version == pin.get("version")) and (runnable or not pin.get("executable"))
+    elsewhere, unreadable = source_of("", pin)
+    if unreadable:
+        return False
+    named = (elsewhere.get("tag") == f"v{pin.get('version')}" and isinstance(pin.get("version"), str)
+             ) if elsewhere else version == pin.get("version")
+    return version is not None and hashlib.sha256(data).hexdigest() == pin.get("sha256") and named and (
+        runnable or not pin.get("executable"))
 
 
 def mismatched(lock: dict) -> list[str]:
@@ -334,30 +298,59 @@ def unmet_needs(lock: dict) -> list[str]:
             continue
         needer, needs = f"{pathlib.PurePath(relative).stem} {pin.get('version')}", declared_needs(data)
         if needs is None:
+            home = source_of(relative, pin)[0]
             unmet.append(f"{needer} declares needs this cannot read, so none was checked.\n  It is the release its"
-                         " pin names, so taking it again mends nothing: report it to buildforge-starter.")
+                         f" pin names, so taking it again mends nothing: report it to {_home(home)}.")
             continue
         for part, oldest, if_pinned in needs:
             pinned = find(lock, part)
             if pinned is not None and not is_release(*held(pinned), lock["files"][pinned]):
                 continue
-            have = None if pinned is None else lock["files"][pinned].get("version")
+            # ⚠️ **A need names the part's own version** (buildforge-starter#585):
+            # a pin from another repo holds that repo's release, which v0.6.0
+            # of the pack is while its compose_guard declares 0.3.1.
+            elsewhere = None if pinned is None else source_of(pinned, lock["files"][pinned])[0]
+            have = None if pinned is None else declared_version(held(pinned)[0] or b"") if elsewhere else (
+                lock["files"][pinned].get("version"))
+            holds = f"{pinned} declares" if elsewhere else "the lock pins"
             need = f"{needer} needs {part} {oldest} or later{' where the lock pins it' if if_pinned else ''}"
-            take = f"  Take it:  python3 scripts/shared_checks.py update {part} {oldest}"
+            take = (f"  Take a release of {elsewhere['repo']} whose {part} declares {oldest} or later:"
+                    f"  python3 scripts/shared_checks.py update {part} <version>") if elsewhere else (
+                f"  Take it:  python3 scripts/shared_checks.py update {part} {oldest}")
             if pinned is None:
                 if not if_pinned:
                     unmet.append(f"{need}, and the lock pins none.\n{take}")
             elif not (isinstance(have, str) and RELEASE.fullmatch(have)):
-                unmet.append(f"{need}, and the lock pins it as {have!r}, which is not a release this can compare.\n"
+                unmet.append(f"{need}, and {holds} it as {have!r}, which is not a release this can compare.\n"
                              f"{take}")
             elif _release(have) < _release(oldest):
-                unmet.append(f"{need}, and the lock pins {have}.\n{take}")
+                unmet.append(f"{need}, and {holds} {have}.\n{take}")
     return unmet
+
+
+def _home(source: dict | None) -> str:
+    """The repo that releases a part: the one its pin's source names, or buildforge-starter."""
+    return source["repo"] if source else "buildforge-starter"
 
 
 def _release(version: str) -> tuple[int, ...]:
     """A release as numbers, so 1.10.0 is later than 1.2.0."""
     return tuple(int(number) for number in version.split("."))
+
+
+def source_of(relative: str, pin: dict) -> tuple[dict | None, str]:
+    """(the repo and the path there of a part another repo releases, or None
+    for one the starter releases; the refusal, when its pin's `source` cannot
+    be read). ⚠️ **A source with no repo or path is never the starter's part**
+    (buildforge-starter#536): `update` would fetch it from the wrong repo, and
+    `release` would pin a hand edit."""
+    if "source" not in pin:
+        return None, ""
+    source = pin["source"]
+    if isinstance(source, dict) and all(isinstance(source.get(key), str) and source[key] for key in ("repo", "path")):
+        return source, ""
+    return None, (f"REFUSING: the pin of {relative} names a source this cannot read, {source!r}:"
+                  " it needs the repo the part is released in, and its path there.")
 
 
 def summary(lock: dict) -> str:
@@ -400,12 +393,9 @@ def renamed_dependabot_branch() -> list[str]:
     return found
 
 
-# ⚠️ **Since 1.9.0 the fetch check is a release of its own**, `fetch_first`
-# (buildforge-starter#343): moved out whole, so this file stays short.
-# ⚠️ **Since 1.12.0 it is two** (buildforge-starter#372): `shell_reader`, how
-# bash reads a step's script, moved out of `fetch_first` whole for its size.
-# Each is loaded as the one part was, the reader first: `fetch_first` takes it
-# from `sys.modules` under its name, never from the import path.
+# ⚠️ **The fetch check is two releases of its own** (buildforge-starter#343,
+# buildforge-starter#372), loaded the reader first: `fetch_first` takes
+# `shell_reader` from `sys.modules` under its name, never from the import path.
 PART = "scripts/secretslib/fetch_first.py"
 SHELL_PART = "scripts/secretslib/shell_reader.py"
 # ⚠️ **What fails here is the release itself, so taking it again mends
@@ -423,29 +413,24 @@ SHELL_MODULE = "_shared_checks_shell_reader"
 PARTS = ((SHELL_PART, SHELL_MODULE, "which reads each step's script for the fetch check", {}),
          (PART, MODULE, "which holds each job to a fetch before tests that need gitleaks",
           {"unfetched_suites": None, "FETCH_COMMAND": str}))
-# ⚠️ **A part here is loaded at its release path by the check that runs it**:
-# the pin tool loads fetch_first and shell_reader, the scanner gitleaks_pin and gitleaks_run. So `update` never
-# places one with `--into` (buildforge-starter#347): 1.9.3 pinned fetch_first
-# in the folder named, and then called it missing, and kept the folder.
-# ⚠️ **So is every part another pinned file loads by its path**
-# (buildforge-starter#374, from the review of iso-pathfinder-buddy#48): the
-# scanner its rules, the hook and `secrets.yml` the scanner and this file, git
-# the hook, GitHub a workflow, `security-scan.yml` its part, the tests the
-# runner switch. 1.10.3 placed the scanner and its rules wherever it was told.
-# And a target's workflows, a project's own once `init.py` copies them, run
-# `runner_tools` (buildforge-starter#385, from the review of agent-os#506).
-# `psi` and `psi_audit` they run too, but a project with an audit of its own
-# places them with `--into tools` (docs/SHARED_PARTS.md). And the scanner's
-# tests and `status`, which a pinned workflow, pytest and `init.py` find at
-# theirs (buildforge-starter#352). And every block of `init.py` that is a part,
-# `status` and the helpers it imports (buildforge-starter#415). And the skip
-# rule the scanner's tests import as `tests._pinned` (buildforge-starter#423).
-# And `audit_gate`, which the web template's frontend audit runs from
-# `frontend/` as `../parts/audit_gate.py` (buildforge-starter#448).
+# ⚠️ **A part another pinned file loads by its path takes no `--into`**
+# (buildforge-starter#347, buildforge-starter#374): 1.9.3 pinned fetch_first in
+# the folder named, then called it missing. Who loads each: this file
+# `fetch_first` and `shell_reader`; the scanner `gitleaks_pin`, `gitleaks_run`
+# and its rules; the hook and `secrets.yml` the scanner and this file; git the hook;
+# GitHub a workflow; `security-scan.yml` its part; the tests the runner switch
+# and the skip rule, `tests._pinned` (buildforge-starter#423); a target's
+# workflows `runner_tools` (buildforge-starter#385) and, from `frontend/`,
+# `../parts/audit_gate.py` (buildforge-starter#448); a pinned workflow, pytest and `init.py` the
+# scanner's tests, `status` and the `initlib` helpers it imports (buildforge-starter#352,
+# buildforge-starter#415); a CI workflow and pytest's `-p` `runner_hygiene` (buildforge-starter#565).
+# `psi` and `psi_audit` a workflow runs too, but a project with an audit of its own places them
+# with `--into tools` (docs/SHARED_PARTS.md).
 LOADED_AT_ITS_PATH = ("scripts/secretslib/", "scripts/check_secrets.py", "scripts/secret_rules.toml",
                       "scripts/shared_checks.py", ".githooks/", ".github/workflows/", "parts/security_scan.py",
                       "tests/_runner_switch.py", "parts/runner_tools.py", "tests/test_secrets.py",
-                      "tests/test_init_script.py", "scripts/initlib/", "tests/_pinned.py", "parts/audit_gate.py")
+                      "parts/runner_hygiene.py", "tests/test_init_script.py", "scripts/initlib/", "tests/_pinned.py",
+                      "parts/audit_gate.py")
 
 
 def _loaded_at_its_path(relative: str) -> bool:
@@ -577,13 +562,19 @@ def verify() -> int:
     # 1.9.3 refused an edited or missing one again here, with another.
     wrong = [relative for relative in mismatched(lock) if relative not in refused]
     if wrong:
+        sources = {relative: source_of(relative, lock["files"][relative]) for relative in wrong}
         for relative in wrong:
-            print(f"REFUSING: {relative} is not the release its pin names.", file=sys.stderr)
+            print(sources[relative][1] or f"REFUSING: {relative} is not the release its pin names.", file=sys.stderr)
+        # ⚠️ **Each fix goes to the repo that releases the part** (buildforge-starter#585):
+        # a pack part edited in the starter is a fix nobody can release.
+        homes = sorted({_home(source) for source, unreadable in sources.values() if not unreadable})
         print(
-            "\nA shared check is changed in buildforge-starter and released, never here.\n"
-            "  Put the release back:  python3 scripts/shared_checks.py update <name> <version>\n"
-            "  In buildforge-starter: bump __version__, then shared_checks.py release <path>",
-            file=sys.stderr,
+            "\nA shared check is changed and released in the repo that releases it, never here.\n"
+            "  Put the release back:  python3 scripts/shared_checks.py update <name> <version>",
+            *("  In buildforge-starter: bump __version__, then shared_checks.py release <path>" if home ==
+              "buildforge-starter" else f"  In {home}: change it there and tag its release v<version>"
+              for home in homes),
+            sep="\n", file=sys.stderr,
         )
         return 1
     loose = [relative for relative in unflagged(lock) if relative not in refused]
@@ -610,10 +601,23 @@ def release(path: str) -> int:
     except ValueError:
         print(f"REFUSING: {path} is outside this repo.", file=sys.stderr)
         return 1
+    # ⚠️ **A part released in another repo is released there, never here**
+    # (buildforge-starter#536): this would pin a hand edit as a release that
+    # repo never tagged, a second copy of the part.
+    elsewhere, unreadable = source_of(relative, lock["files"][relative]) if relative in lock["files"] else (None, "")
+    if elsewhere or unreadable:
+        print(unreadable or f"REFUSING: {relative} is released in {elsewhere['repo']}: change it there, then take its"
+              f" release:\n  python3 scripts/shared_checks.py update {pathlib.PurePath(relative).stem} <version>",
+              file=sys.stderr)
+        return 1
     # ⚠️ **Only the source releases.** In a project, `release` would re-pin a
     # hand edit -- the one thing the pin exists to catch. An exact compare: an
     # SSH clone of the starter is refused too, and the message names both.
     origin = git("-C", str(ROOT), "config", "--get", "remote.origin.url").stdout.decode().strip()
+    # A lock that pins only parts of another repo names no source (buildforge-starter#536).
+    if "source" not in lock:
+        print("REFUSING: this lock names no source, so nothing releases here.", file=sys.stderr)
+        return 1
     if origin != lock["source"]:
         print(
             f"REFUSING: only {lock['source']} releases; this is {origin or 'a repo with no origin'}.",
@@ -654,7 +658,7 @@ def release(path: str) -> int:
     return 0
 
 
-def fetch(source: str, tag: str, name: str) -> tuple[str, bytes, bool] | None:
+def fetch(source: str, tag: str, name: str, path: str | None = None) -> tuple[str, bytes, bool] | None:
     """(path, bytes, executable) of the check `name` in the release `tag`, or
     None, having said why.
 
@@ -662,7 +666,8 @@ def fetch(source: str, tag: str, name: str) -> tuple[str, bytes, bool] | None:
     credential git already has (gh's helper here, a token in CI) and with a
     local path in the tests, and it pulls one commit, not the starter's
     history into the project's. The path comes from the release's OWN lock,
-    so a check this repo has never held is found too.
+    so a check this repo has never held is found too -- or, for a part
+    released in another repo, which holds no lock, from its pin.
     """
     with tempfile.TemporaryDirectory() as scratch:
 
@@ -678,10 +683,12 @@ def fetch(source: str, tag: str, name: str) -> tuple[str, bytes, bool] | None:
             "fetch", "-q", "--depth", "1", source, f"refs/tags/{tag}:refs/tags/{tag}"
         ) is None:
             return None
-        manifest = run("show", f"refs/tags/{tag}:{LOCK.relative_to(ROOT).as_posix()}")
-        if manifest is None:
-            return None
-        relative = find(json.loads(manifest), name)
+        relative = path
+        if relative is None:
+            manifest = run("show", f"refs/tags/{tag}:{LOCK.relative_to(ROOT).as_posix()}")
+            if manifest is None:
+                return None
+            relative = find(json.loads(manifest), name)
         if relative is None:
             print(f"REFUSING: {tag} pins no check named {name!r}.", file=sys.stderr)
             return None
@@ -690,10 +697,40 @@ def fetch(source: str, tag: str, name: str) -> tuple[str, bytes, bool] | None:
         return None if data is None or entry is None else (relative, data, entry.startswith(b"100755 "))
 
 
-def update(name: str, version: str, source: str | None, into: str | None = None) -> int:
+def update(name: str, version: str, source: str | None, into: str | None = None,
+           from_repo: str | None = None, part_path: str | None = None) -> int:
+    if (from_repo is None) != (part_path is None) or "" in (from_repo, part_path):
+        print("REFUSING: --from and --path go together: the repo the part is released in, and its path there.",
+              file=sys.stderr)
+        return 1
     lock = load_lock() if LOCK.exists() else {"files": {}}
+    # ⚠️ **A part released in another repo names it in its own pin**
+    # (buildforge-starter#536): that repo tags each release `v<version>` and
+    # holds no lock, so the pin says where the part lives there, and the
+    # lock's own source, the starter's, is never that repo. `--from` and
+    # `--path` name it once; after that the pin does.
+    held_at = find(lock, name)
+    elsewhere, unreadable = ({"repo": from_repo, "path": part_path}, "") if from_repo is not None else (
+        source_of(held_at, lock["files"][held_at]) if held_at else (None, ""))
+    if unreadable:
+        print(unreadable, file=sys.stderr)
+        return 1
+    # ⚠️ **One name is one part** (buildforge-starter#585): a starter part of
+    # the same name was dropped as "moved", or written over in place.
+    starters = [old for old, pin in lock["files"].items()
+                if "source" not in pin and pathlib.PurePath(old).stem == name]
+    if elsewhere and starters:
+        print(f"REFUSING: the lock pins {', '.join(starters)}, which buildforge-starter releases, as {name}, and one"
+              f" name is one part. To take {name} from {elsewhere['repo']} instead, remove that pin and its file first.",
+              file=sys.stderr)
+        return 1
+    # Its path there is that repo's layout, not this one's (code review).
+    if from_repo is not None and held_at is None and into is None:
+        print(f"REFUSING: this repo pins no {name} yet, so name the folder here that holds it: --into <folder>.",
+              file=sys.stderr)
+        return 1
     source = source or lock.get("source")
-    if not source:
+    if not source and not elsewhere:
         print("REFUSING: this repo pins nothing yet, so name the source: --source <git URL>", file=sys.stderr)
         return 1
     if into is not None:
@@ -702,19 +739,30 @@ def update(name: str, version: str, source: str | None, into: str | None = None)
         except ValueError:
             print(f"REFUSING: {into} is outside this repo.", file=sys.stderr)
             return 1
-    tag = f"{name}-v{version}"
-    fetched = fetch(source, tag, name)
+    repo, tag, path = (elsewhere["repo"], f"v{version}", elsewhere["path"]) if elsewhere else (
+        source, f"{name}-v{version}", None)
+    fetched = fetch(repo, tag, name, path)
     if fetched is None:
         return 1
     relative, data, executable = fetched
-    loaded_at_its_path = _loaded_at_its_path(relative)
+    if elsewhere:
+        relative = held_at or relative
+    # ⚠️ **A first take from another repo has no path here yet** (buildforge-starter#585):
+    # its path there was read as this repo's, and refused the `--into` it must name.
+    loaded_at_its_path = _loaded_at_its_path(relative) and not (elsewhere and held_at is None)
     if into is not None and loaded_at_its_path:
         print(f"REFUSING: {relative} is loaded at that path by the check that runs it, so it takes no --into.",
               file=sys.stderr)
         return 1
-    # A tag on the wrong commit would pin a lie.
+    # A tag on the wrong commit would pin a lie. ⚠️ **Not so in a repo that
+    # releases its parts together** (buildforge-starter#576): its tag is its
+    # release, and a part there declares its own version, as compose_guard
+    # 0.3.1 does at buildforge-guards v0.6.0. Every release declares one.
     declared = declared_version(data)
-    if declared != version:
+    if declared is None:
+        print(f"REFUSING: {relative} at {tag} declares no version, so it is no release.", file=sys.stderr)
+        return 1
+    if declared != version and not elsewhere:
         print(f"REFUSING: {relative} at {tag} declares version {declared}, not {version}.", file=sys.stderr)
         return 1
     # ⚠️ **A runtime part lives where the repo's app is built from**, which
@@ -741,7 +789,8 @@ def update(name: str, version: str, source: str | None, into: str | None = None)
     # skips a hook that is not executable, with only a hint (buildforge-starter#166).
     mode = (ROOT / relative).stat().st_mode
     (ROOT / relative).chmod(mode | 0o111 if executable else mode & ~0o111)
-    lock["source"] = source
+    if not elsewhere:
+        lock["source"] = source
     # ⚠️ **A release that MOVED the check leaves its old pin behind** unless it
     # is dropped here -- and whatever still calls the old path, the hook
     # included, runs a file nothing pins. Named, so the PR fixes the callers.
@@ -750,12 +799,14 @@ def update(name: str, version: str, source: str | None, into: str | None = None)
         del lock["files"][old]
         print(f"No longer pinned: {old} (it is {relative} now). Point its callers there.")
     lock["files"][relative] = {"version": version, "sha256": hashlib.sha256(data).hexdigest()}
-    if into is not None or placed is not None:
+    if elsewhere:
+        lock["files"][relative]["source"] = {"repo": repo, "tag": tag, "path": path}
+    elif into is not None or placed is not None:
         lock["files"][relative]["placed"] = True
     if executable:
         lock["files"][relative]["executable"] = True
     save_lock(lock)
-    print(f"Pinned {relative} {version} from {source}. Commit both files as one PR.")
+    print(f"Pinned {relative} {version} from {repo}. Commit both files as one PR.")
     if replaced_itself:
         # ⚠️ **This copy is the OLD one**, so it wrote the pin as the old
         # release knew it: a field the new one adds was left out
@@ -782,16 +833,20 @@ def main() -> int:
     released.add_argument("path", help="the check's path, e.g. scripts/check_secrets.py")
     updated = sub.add_parser("update", help="take a tagged release of a check: its file and its pin")
     updated.add_argument("name", help="the check's name, e.g. check_secrets")
-    updated.add_argument("version", help="the release, e.g. 1.1.0 (the tag is <name>-v<version>)")
+    updated.add_argument("version", help="the release, e.g. 1.1.0 (the tag is <name>-v<version>,"
+                         " or v<version> for a part from another repo)")
     updated.add_argument("--source", help="git URL of buildforge-starter; only for a repo with no lock yet")
     updated.add_argument(
         "--into", help="a folder of this repo to hold it, e.g. backend/app for a runtime part; the lock remembers it"
     )
+    updated.add_argument("--from", dest="from_repo",
+                         help="git URL of another repo the part is released in, tagged v<version>; the pin remembers it")
+    updated.add_argument("--path", dest="part_path", help="with --from: the part's path in that repo")
     args = parser.parse_args()
     if args.command == "release":
         return release(args.path)
     if args.command == "update":
-        return update(args.name, args.version, args.source, args.into)
+        return update(args.name, args.version, args.source, args.into, args.from_repo, args.part_path)
     return verify()
 
 
