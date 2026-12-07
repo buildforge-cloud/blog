@@ -2,8 +2,8 @@
   "files": {
     "scripts/shared_checks.py": {
       "executable": true,
-      "sha256": "a2e24f5d08127c9103fc05bc86d86fbe1f2b5e9b2df3b1e5c53fbf9549de6f9f",
-      "version": "1.13.7"
+      "sha256": "3ea933a7a9b8195c736c5f1333e376d9fc626c5685ff9cf523b7cf1f4754d803",
+      "version": "1.16.0"
     },
     "tests/check_nginx_headers.py": {
       "placed": true,
