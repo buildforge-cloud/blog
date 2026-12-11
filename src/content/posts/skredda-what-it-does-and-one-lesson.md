@@ -1,6 +1,6 @@
 ---
 author: Stefan M. Gulbrandsen
-pubDatetime: 2027-02-16T07:00:00Z
+pubDatetime: 2027-02-23T07:00:00Z
 title: "My AI CV tool invented skills, and telling it not to didn't work"
 slug: skredda-what-it-does-and-one-lesson
 featured: false

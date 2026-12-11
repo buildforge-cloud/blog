@@ -465,11 +465,12 @@ and `tools/psi.py` are buildforge-starter releases, pinned byte for byte in
 tool and fails on a hand edit. Take a fix with
 `python3 scripts/shared_checks.py update <name> <version>`.
 `tests/shared-checks.test.mjs` also fails when a pin falls below its
-`FLOORS` entry (blog#87; shared_checks 1.13.7 and nginx_rig 1.2.1 since
-blog#153). Raise the floor
+`FLOORS` entry (blog#87; shared_checks 1.16.0 since blog#164, nginx_rig
+1.2.1 since blog#153). Raise the floor
 in the PR that takes a release the repo must keep. blog pins no
-`check_secrets`, `secret_rules`, `secrets` or `pre-commit`, so the scanner
-steps a shared_checks release lists after `update` do not apply here. That
+`check_secrets`, `secret_rules`, `secrets`, `pre-commit`, `test_secrets`,
+`runner_hygiene` or `compose_guard`, so the steps a shared_checks release
+lists after `update` do not apply here (none of 1.14.0 to 1.16.0's do). That
 includes `fetch_first`: since shared_checks 1.8.0 the pin check loads it
 only when the lock pins `check_secrets` 2.0.0 or later.
 `tests/css-tokens.test.mjs` checks each `var()` in `src/styles/*.css` and,
