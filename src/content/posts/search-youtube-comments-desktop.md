@@ -1,6 +1,6 @@
 ---
 author: Stefan M. Gulbrandsen
-pubDatetime: 2027-01-05T07:00:00Z
+pubDatetime: 2027-01-12T07:00:00Z
 title: "Search YouTube comments on desktop: why my Chrome extension stopped at about 60"
 slug: search-youtube-comments-desktop
 featured: false

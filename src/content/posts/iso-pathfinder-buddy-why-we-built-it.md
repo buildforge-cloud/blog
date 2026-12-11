@@ -1,6 +1,6 @@
 ---
 author: Stefan M. Gulbrandsen
-pubDatetime: 2027-02-23T07:00:00Z
+pubDatetime: 2027-03-02T07:00:00Z
 title: "Why I built an ISO 27001 guide with Lovable, and what it taught me"
 slug: iso-pathfinder-buddy-why-we-built-it
 featured: false

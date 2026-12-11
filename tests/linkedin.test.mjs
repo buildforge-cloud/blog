@@ -689,7 +689,10 @@ test("a title is read from the chunks after IHDR, and a cut file stops it", () =
 // empty folder.
 const DRAFTS = new URL("../docs/linkedin/", import.meta.url);
 const POSTS = new URL("../src/content/posts/", import.meta.url);
-const REQUIRED = ["building-an-ai-agent-team"];
+const REQUIRED = [
+  "building-an-ai-agent-team",
+  "what-the-esrb-says-about-the-newest-ps5-games",
+];
 const ARTICLES = ["building-an-ai-agent-team"];
 
 // Each published post's text, by slug.
