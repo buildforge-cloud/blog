@@ -31,12 +31,13 @@ the rating.
 
 I build ps·db, a free website for finding PS5 games. It has no ads and no
 account. Its catalogue comes from two public game databases: IGDB (the
-Internet Game Database) and one called RAWG. The ESRB ratings and content
-descriptors in it come from IGDB, with RAWG filling in a rating where IGDB
-has none. The catalogue holds two kinds of PS5 games: games that IGDB's
-users have given a score, and games they followed on IGDB before release to
-keep track of them. So it is not every PS5 release: a small game nobody on
-IGDB has scored or followed is not in it.
+Internet Game Database), a site where players give games a score of their
+own and follow them to watch for news, and one called RAWG. The ESRB ratings
+and content descriptors in it come from IGDB, with RAWG filling in a rating
+where IGDB has none. The catalogue holds two groups of PS5 games: the ones
+that players on IGDB have given a score, and the ones they followed there
+before release. So it is not every PS5 release: a small game nobody on IGDB
+has scored or followed is not in it.
 
 ## What I counted
 
@@ -83,16 +84,21 @@ either the ESRB listed no descriptor, or IGDB does not have the ESRB's list.
 
 ## Europe's rating is sometimes higher
 
-In Europe, games carry a PEGI age instead. PEGI is Europe's rating system,
-with the ages 3, 7, 12, 16 and 18. The two systems use different ages, so
-ps·db pairs them up itself. Everyone fits PEGI 3 or 7, Everyone 10+ fits 7
-or 12, Teen fits 12 or 16, and Mature fits 16 or 18. ps·db shows a game's
-PEGI age only when the PEGI age does not fit the ESRB rating. When the two
-fit, the PEGI age is left out.
+In Europe, games carry a PEGI age instead. PEGI (Pan European Game
+Information) is Europe's rating system, with the ages 3, 7, 12, 16 and 18.
+The two systems do not use the same ages. ps·db has its own rule for which
+two PEGI ages count as a match for each ESRB rating:
+
+- Everyone: PEGI 3 or 7.
+- Everyone 10+: PEGI 7 or 12.
+- Teen: PEGI 12 or 16.
+- Mature: PEGI 16 or 18.
+
+A game's page on ps·db shows its PEGI age only when it is not a match.
 
 Of the 88 games with an ESRB rating (the 90 minus the 2 without one), 3 have
-a PEGI age that does not fit. Each time, PEGI asks for an older player than
-the ESRB does:
+a PEGI age that is not a match. Each time, PEGI sets a higher minimum age
+than the ESRB does:
 
 - EA Sports FC 27, the football (soccer) game, is Everyone in the US, but
   PEGI 16.
@@ -103,15 +109,16 @@ the ESRB does:
 
 Each game's page on ps·db shows its ESRB rating and the reasons for it.
 [Grand Theft Auto VI's page on ps·db](https://ps-db.cloud/games/grand-theft-auto-vi)
-lists the descriptors above, under "Grand Theft Auto VI age rating".
-[ps·db's front page](https://ps-db.cloud/) has a "New on PS5" row: the
+lists the descriptors above, in its section "Grand Theft Auto VI age rating".
+[ps·db's front page](https://ps-db.cloud/) has a "New on PS5" row of games: the
 newest releases, each with its ESRB rating. And
 [ps·db's list of PS5 games rated Mature, newest first](https://ps-db.cloud/?esrb_rating=Mature&sort=release_date_desc)
 holds every Mature game in the catalogue, not only the 23 counted here.
 
 ## What the numbers do not say
 
-These counts cover one catalogue, and only the 90 days from 13 September to
-11 December 2026. A rating says what is in a game, not whether it is good.
-The catalogue is refreshed every week, so a count made later may differ a
-little.
+These counts cover one catalogue and one window of dates. The window, 13
+September to 11 December 2026, is 90 days long. It is a coincidence that it
+also holds 90 games. A rating says what is in a game, not whether it is
+good. The catalogue is refreshed every week, so a count made later may
+differ a little.
