@@ -2038,3 +2038,33 @@ or other file changed. No part flagged a file the old version passed.
 
 The same PR folds `changes.d/162.md` (the Now rule turned round) into
 AGENTS.md.
+
+## 2026-12-11: the ESRB ratings post, and the queue a week later (#167)
+
+The post is ps·db's approved ratings article, checked against the blog's
+voice and rewritten in wording only: `## ` sub-heads where it had bold
+run-in labels, plain lead sentences where it had italic ones, the table
+kept, "ps·db" as the blog writes it, and an AI line on top. Every number,
+game name and the three ps-db.cloud links are as approved. It is dated
+2026-12-15 07:00 UTC, the first free week, so the 11 queued posts after it
+each moved 7 days later (the last, the ISO 27001 Buddy post, to 2 Mar 2027).
+
+Tests first: `QUEUED` took the new post and the new dates and failed on the
+missing post, then on `copied-text-rebuilt-in-our-own-words` still at 15 Dec.
+The post joined the "AI in its first three lines" and "links its product
+first" lists, and `REQUIRED` in `tests/linkedin.test.mjs` took its draft.
+Each pin was broken by hand in a scratch copy and failed on its own assert:
+the AI line removed, the first link sent to another host, the draft's URL
+line dropped.
+
+The three links answered 200 on 2026-12-11. ps·db's game page is drawn in
+the browser, so its plain HTML has no "Grand Theft Auto VI age rating"; a
+headless render found it, in capitals from CSS (`innerText` applies
+`text-transform`, so a case-sensitive check says it is missing).
+
+The cold read took fresh readers until one listed nothing; the lists are in
+the PR. One fix needed a fact the approved text left vague ("or only
+Violent References"): ps-db's public API, read the same way as the
+approved command, gave 2 such Teen games, so the post says "some" and adds
+no number. The same read still gave 90 games and 27 Teen. The same PR folds `changes.d/164.md` (shared_checks' 1.16.0 floor)
+into AGENTS.md.
