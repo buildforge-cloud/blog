@@ -1,0 +1,190 @@
+---
+author: Stefan M. Gulbrandsen
+pubDatetime: 2027-03-09T07:00:00Z
+title: "Recall, a free idle game about an AI with a small memory"
+slug: recall-idle-game-ai-memory
+featured: false
+draft: false
+tags:
+  - recall
+description: In Recall, a free idle game on itch.io, the player is an AI whose memory has a cap. How thinking, saving, merging and starting over work, and two places the numbers went wrong.
+---
+
+import { Image } from "astro:assets";
+import firstWords from "../../assets/recall/screenshot-1-first-words.png";
+import helpers from "../../assets/recall/screenshot-3-helpers.png";
+import rotation from "../../assets/recall/screenshot-4-rotation.png";
+
+AI wrote this post, and I, Stefan, read it and edited it. Recall is my game, and
+AI built it too. Claude, an AI model, wrote its code and its story and proposed
+its designs. I chose among the designs, and I play it.
+
+"Morning. It's me again."
+
+That line opens [Recall](https://hysas.itch.io/recall), a free idle game on
+itch.io, a site for independent games. An idle game is one that keeps earning
+points while it is left alone, and the play is in spending them well. In Recall
+the player reads that first line and doesn't know who "me" is, or what "again"
+means. The player is a mind on a small machine in the back room of a seed
+library, where a valley keeps its seeds. The library is at the top of the
+valley, and its road closes every winter. The mind starts out knowing nothing.
+
+The game's words come from AI tools: tokens, memories, a context window, agents
+and a cache. In an AI tool, a token is a small piece of text, and the context
+window is how many tokens the model can hold at once. Recall makes those limits
+its rules. The memory has a cap. The context window counts every token earned,
+and it is full at 1,000,000. Then the mind can rotate: it starts over and keeps
+only a little. The run from one start to the next is called a rotation too.
+
+## A tap, a save, and three kinds of memory
+
+A tap on Think makes one token. Tokens pay for saves, and each save stores one
+memory. Later they also pay for upgrades, agents and more room for memories. A
+memory is one of three kinds: World (facts about the world), User (what the
+person the AI works for wants) and Self (how the AI itself works). The kinds
+unlock one at a time, World first. Each memory makes tokens every second from
+then on, so the game soon earns a little by itself. Each kind has its own price,
+and it goes up with every save of that kind: 20 tokens, then 26, 34 and 44.
+
+The story comes in short pieces as the game goes on. The first save brings one:
+a stone building full of small drawers of seeds, and a cold room where one shelf
+holds a single packet of each sort of seed.
+
+<Image
+  src={firstWords}
+  alt="Recall on a phone after the first save: 0 tokens held, the context window at 20 of 1.00M tokens earned, the story's first lines, one World memory making 0.5 tokens a second, Save buttons for World and User (Self comes later), and a large Think button."
+  width={390}
+  densities={[1, 2]}
+/>
+
+## Six slots, and then everything slows
+
+The memories sit in the memory index, which starts with six slots. The cap is
+soft. A seventh memory fits, but each memory past the cap cuts what every memory
+makes. Seven memories in six slots make 0.75 of what they would. Nine make 0.42.
+Three past the cap is the limit, and then a save is refused.
+
+Each memory also has a tier. A save makes the lowest, a Fragment, and the tiers
+go up through Note, Fact, Pattern, Principle and Theory to Law.
+
+So the moves are about room. Merge takes two memories of the same kind and tier
+and makes one memory of the next tier up. The new memory makes 1.5 times what
+the two made together, and a slot comes back. Trim drops a memory to free its
+slot. Expand buys one more slot: 300 tokens, then 1,200, then 4,800. A merge is
+always worth making when it can be made.
+
+A tap on a memory recalls it: three times its output for 10 seconds, then 30
+seconds to cool down. Agents and a cache come later, bought with tokens. Each
+agent thinks once a second, as a tap on Think does. Each agent also looks after
+one memory: the memory of the highest tier that no other agent looks after. The
+agent recalls that memory each time the memory has cooled down. The cache fills
+by itself. It has a few slots and holds the memories recalled last, one in each
+slot. A memory in the cache makes twice its tokens.
+
+<Image
+  src={helpers}
+  alt="Recall later in a first rotation: 30.0K tokens, the context window half full, three columns of memories for World, User and Self from Fragment up to Principle, a Merge button over each column, a Trim button, 3 agents, a cache of 2 slots, and 9 memories in the index's 9 slots, so every slot is taken but none is over the cap."
+  width={390}
+  densities={[1, 2]}
+/>
+
+## When a tap stopped mattering
+
+Think was meant to matter all game. It didn't. I play the game myself, and I
+told Claude in one line: "Clicking (Thinking) starts to feel very slow after a
+while."
+
+The numbers agreed. The game's pace is measured with a script that plays by the
+game's rules, tapping three times a second. Once the script had agents, its taps
+made as little as 6% of the tokens it earned.
+
+Deeper thought, an upgrade that doubles what a tap makes, could not lift that.
+Each level doubles every agent's thinking too, so a tap's share of the tokens
+hardly grows. And each level costs six times the last, so the script never
+bought a fifth level.
+
+The fix was a second upgrade, Closer attention. Under the token count, the game
+shows how many tokens it makes per second. Each of the upgrade's three levels
+adds 3% of that rate to each of the player's own taps. Agents don't get it. With
+all three, a tap's lowest share went from 6% to 24%.
+
+It had a price. The three levels cost only 400, 1,200 and 3,600 tokens, and a
+tap that pays more fills the context window sooner. So the whole game got
+faster, cheaply. That cut against a rule of my own: whatever speeds the game up
+should be hard to get. The upgrade stayed in the game with that cost, and the
+script's first rotation went from 50.9 minutes to 34.8.
+
+## Rotate: start over with three insights
+
+A rotation takes nearly everything: tokens, memories, the slots bought, the
+agents, the cache, and the levels of Deeper thought and Closer attention. Save
+prices go back to 20 tokens. The rotation keeps the best memory of each kind as
+an insight. An insight is not a memory in the index any more. It is a number
+that multiplies every token made after that. A Principle, the fifth tier,
+multiplies by 2 (1 plus 0.2 for each tier), and insights multiply together, so
+three Principles kept make every token count 8 times.
+
+When the context window is full, the Rotate button can be pressed on one
+condition: some memory must be of a higher tier than the insight of its own
+kind. In the first rotation there are no insights yet, so any memory will do.
+Nothing forces the rotation. The player can keep playing past a full window, and
+the tokens keep coming. Before anything goes, a screen shows what goes and what
+stays.
+
+The picture below is from a later rotation. By then the player has earned some
+of the game's achievements, and the reward for one of them adds 5% to every
+token. So the multiplier in the picture is 5% above what the insights alone
+give.
+
+<Image
+  src={rotation}
+  alt="Recall's rotation screen over a full context window: the insights to keep, World going up from Principle to Theory, User keeping its Principle, Self going up from Pattern to Principle, the multiplier on every token at x7.6 now and x9.2 after, and the buttons Rotate and Keep playing."
+  width={390}
+  densities={[1, 2]}
+/>
+
+## The wall at the seventh tier
+
+An early, rough simulation of the rules, older than that script, found a wall.
+Its first four rotations each went faster than the one before. The fifth ran for
+6 hours of simulated play and never made a memory better than its insights, so
+it could not rotate. The cause is the seventh tier. Each tier needs twice the
+saves of the tier below, and each save of a kind costs 1.3 times the last. So a
+Law, the seventh tier, needs a 64th save of one kind, and that one save costs
+about 300 million tokens. That is 300 full context windows, earned by playing on
+long after the window is full.
+
+Two changes broke the wall. The first is a garden plot, bought once for
+2,000,000 tokens. That is twice what a full window counts, so the plot is bought
+by playing on after the window fills. No rotation takes it away. At a rotation,
+the player plants one memory in it, which costs nothing, since the rotation was
+about to take that memory anyway. The planted memory can be the best of its
+kind. The rotation still turns that memory into its kind's insight, and the
+memory itself goes into the ground instead of being lost. In the next rotation,
+when the window fills, the planted memory grows back into the index. So a Theory
+planted and a Theory made again merge into a Law.
+
+The plot alone was not enough, since planting happens only at a rotation. At the
+wall no memory beats its insight, so the Rotate button would stay shut. The
+second change opens it there. When the mind's three insights are all a Theory or
+higher, the Rotate button can be pressed even with nothing new to keep. The
+insights stay as they are, and a Theory can go in the plot for the next try at a
+Law. A player at the wall is short of a Law, never stuck.
+
+## Free, in a phone browser
+
+Recall is made for a phone browser: one screen, played with thumbs. On a desktop
+it plays inside the itch.io page. With the fullscreen button, the same screen
+spreads out into columns.
+
+It is free, with no account and no ads. The game itself sends nothing anywhere.
+The itch.io page around it counts its own visitors. After the first rotation,
+the game asks once for a comment or a rating on itch.io, and the ask itself
+sends nothing.
+
+The game stores its progress in the browser every second, on that device.
+Settings can export it as a code or a file, to go on in another browser. While
+the game is closed, the memories keep working at half rate for up to 8 hours.
+
+Recall has [a page of its own on this blog](/recall/) too. The game is still in
+development, and what comes next in it is not designed yet.

@@ -2,6 +2,8 @@
 // live address a post, the About page and the blog-post skill give it, and
 // the names and hosts a product has left behind. Read by
 // `tests/posts.test.mjs` and `tests/blog-post-skill.test.mjs`.
+// The game Recall is in the Goal since blog#170, and not on this list yet:
+// the About page and the skill do not link it (blog#170's question 1).
 
 export const PRODUCTS = [
   ["ps·db", "https://ps-db.cloud"],
