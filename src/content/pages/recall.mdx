@@ -1,0 +1,70 @@
+---
+title: "Recall: a free incremental game where you play an AI"
+description: "Recall is a free incremental game for the phone browser. You are an AI with a small memory: think, save, merge and choose what to keep. Play it on itch.io."
+---
+
+import { Image } from "astro:assets";
+import cover from "@/assets/recall/cover.png";
+import firstWords from "@/assets/recall/screenshot-1-first-words.png";
+import helpers from "@/assets/recall/screenshot-3-helpers.png";
+import rotation from "@/assets/recall/screenshot-4-rotation.png";
+
+Recall is a free incremental game. You play an AI with a small memory, and you choose what to keep. It runs in the browser and is made for a phone.
+
+[Play Recall on itch.io](https://hysas.itch.io/recall). It is free, with no account, no ads and no payments.
+
+<Image
+  src={cover}
+  width={630}
+  alt="Recall on a desktop screen: a token count of 30.0K, a big Think button, and a grid of memories in three coloured columns, World, User and Self."
+/>
+
+## The story
+
+The game opens with one line: "Morning. It's me again."
+
+You don't know who "me" is, or what "again" means. You are a mind on a small machine in the back room of a seed library. It sits at the top of a valley whose road closes every winter. You start knowing nothing. So you think, and you keep what you learn.
+
+The story comes in short fragments as you play. Each new way of remembering lets you remember something new.
+
+## How it plays
+
+Tap Think to make tokens. Save what you learn as memories, of three kinds: World, User and Self. Each memory goes on making tokens by itself.
+
+<Image
+  src={firstWords}
+  width={300}
+  densities={[1, 2]}
+  alt="A new game on a phone: 0 tokens, the first fact about the world in the story text, one World memory, and the Think button at the bottom."
+/>
+
+Your memory starts with six slots. You can go over them, but then everything slows. So you merge two memories into a stronger one, trim one you can do without, or pay for more slots. Tap a memory to recall it for a burst of tokens.
+
+Later you make agents, which think for you and keep recalling your memories. You also get a cache, which keeps your last recalls close at hand.
+
+<Image
+  src={helpers}
+  width={300}
+  densities={[1, 2]}
+  alt="A later game on a phone: 30.0K tokens, three agents at work, and a grid of memories in the World, User and Self columns, two of them recalled."
+/>
+
+When your context window is full, you can rotate. Everything goes, except your best memory of each kind, which you keep as an insight. Insights multiply every token you make, so you start again, faster.
+
+<Image
+  src={rotation}
+  width={300}
+  densities={[1, 2]}
+  alt="The rotate screen on a phone: the best World, User and Self memories kept as insights, the multiplier going from x7.6 to x9.2, and a Rotate button."
+/>
+
+## Good to know
+
+- It is made for a phone browser: one screen, played with your thumbs. On a desktop it plays in the page, or in columns with the fullscreen button.
+- The game saves in your browser, on that device, every second. Clearing the site's data loses it. Settings can export your save as a code or a file, and import it on another device.
+- While the game is closed, your memories keep working at half rate, for up to 8 hours.
+- The game itself sends nothing anywhere.
+- It is still in development, so this is the game so far.
+- I made it with AI. Claude wrote the code and the story.
+
+To try it, [play Recall free on itch.io](https://hysas.itch.io/recall). It opens in your browser.

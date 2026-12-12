@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const recall = await getEntry("pages", "recall");
+
+if (!recall) {
+  throw new Error(
+    "Missing content entry: `recall.mdx` in `src/content/pages/`"
+  );
+}
+
+const { Content } = await render(recall);
+---
+
+<Layout
+  title={`${recall.data.title} | ${config.site.title}`}
+  description={recall.data.description}
+  ogImage={recall.data.ogImage}
+  canonicalURL={recall.data.canonicalURL}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={recall.data.title} class="app-prose">
+    <Content />
+  </Main>
+
+  <Footer />
+</Layout>
