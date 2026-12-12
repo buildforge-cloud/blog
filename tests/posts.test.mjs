@@ -311,6 +311,37 @@ test("the Recall post shows 3 pictures of the game", () => {
   assert.equal(shown.length, 3, `${shown.length} pictures`);
 });
 
+// The game sends nothing, but itch.io's page counts the game's visitors, so a
+// post may say the game itself sends nothing, never that nothing is
+// collected or tracked (blog#170's review).
+const nothingCollected = text =>
+  /\bnothing\s+is\s+(?:collected|tracked)\b/i.test(text);
+
+test("a claim that nothing is collected or tracked is found, a narrower one is not", () => {
+  for (const [text, found] of [
+    ["The ask is free, and nothing is tracked or sent.", true],
+    ["Nothing is collected.", true],
+    ["and nothing is\ncollected", true],
+    ["The game itself sends nothing anywhere.", false],
+    ["The itch.io page counts its own visitors.", false],
+  ])
+    assert.equal(nothingCollected(text), found, text);
+});
+
+test("no post that links Recall says nothing is collected or tracked", () => {
+  let checked = 0;
+  for (const { name, data, body } of posts()) {
+    const text = `${data.title}\n${data.description ?? ""}\n${body}`;
+    if (!text.includes("hysas.itch.io/recall")) continue;
+    checked++;
+    assert.ok(
+      !nothingCollected(text),
+      `${name}: says nothing is collected or tracked`
+    );
+  }
+  assert.ok(checked >= 1, "no post links Recall");
+});
+
 test("no post or page has an em dash", () => {
   for (const { name, data, body } of [...posts(), ...markdownIn(PAGES)]) {
     const text = `${data.title}\n${data.description ?? ""}\n${body}`;
