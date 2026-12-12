@@ -5,14 +5,14 @@ month (decision 1943, blog#50). How it is built is in `CLAUDE.md`.
 
 ## Goal
 
-Get BuildForge's products seen: ps·db, Vedlikeholdsloggen, Skredda and ISO
-27001 Buddy. Each post must still read as a person wrote it: a title in
-the words a searcher types, the product linked at its first mention, short
-plain sentences, no em dash. The blog is also Stefan's record of building
-apps with AI agents, told with the wrong turns left in.
+Get BuildForge's products seen: ps·db, Vedlikeholdsloggen, Skredda, ISO
+27001 Buddy and the game Recall. Each post must still read as a person
+wrote it: a title in the words a searcher types, the product linked at its
+first mention, short plain sentences, no em dash. The blog is also Stefan's
+record of building apps with AI agents, told with the wrong turns left in.
 
 Source: `CLAUDE.md` "What a post is for" (decision 1245, 2026-10-12),
-`src/content/pages/about.md`, `README.md`, blog#28.
+`src/content/pages/about.md`, `README.md`, blog#28, Recall: Stefan 6434 (blog#170).
 
 ## Users
 
@@ -21,6 +21,7 @@ Source: `CLAUDE.md` "What a post is for" (decision 1245, 2026-10-12),
 - Developers who search for GitHub Actions secrets and fork PRs (blog#46), or scan commits for leaked keys (blog#92).
 - Readers the posts bring to ps·db and Vedlikeholdsloggen (blog#42, #43, #44).
 - Indie app makers whose app is live and nobody downloads it (blog#73).
+- Developers who play idle games and use AI tools, and want to try a game about an AI's memory limits (blog#170).
 - Stefan himself: the blog is his record (blog-post skill, "identity").
 
 Source: the user stories in the issues named above.
