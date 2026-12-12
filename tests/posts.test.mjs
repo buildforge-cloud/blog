@@ -250,8 +250,14 @@ test("a picture counts with its alt text, and one without has none", () => {
   for (const [text, alts] of [
     ["![The board, full](shot.png)", ["The board, full"]],
     ["![](shot.png)", [""]],
-    ['<Image src={shot} alt="The board, full" width={390} />', ["The board, full"]],
-    ['<Image\n  src={shot}\n  alt="The board"\n  width={390}\n/>', ["The board"]],
+    [
+      '<Image src={shot} alt="The board, full" width={390} />',
+      ["The board, full"],
+    ],
+    [
+      '<Image\n  src={shot}\n  alt="The board"\n  width={390}\n/>',
+      ["The board"],
+    ],
     ['<Image src={shot} alt="" />', [""]],
     ["<Image src={shot} width={390} />", [""]],
     ["[a link](https://hysas.itch.io/recall)", []],
