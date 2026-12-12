@@ -46,7 +46,8 @@ const bySlug = slug => {
 // blog#106 moved the journey post (blog#104) to 24 Nov and every other one
 // a week later.
 // blog#167 put the ESRB post in the first free week, 15 Dec, and moved
-// each one after it a week later.
+// each one after it a week later. blog#170 put the Recall post in the first
+// free week after the last, 9 Mar 2027.
 const QUEUED = [
   ["building-an-ai-agent-team", "2026-11-24T07:00:00.000Z", "blog#104"],
   ["ai-written-tests-mutation-testing", "2026-12-01T07:00:00.000Z", "blog#58"],
@@ -107,6 +108,7 @@ const QUEUED = [
     "2027-03-02T07:00:00.000Z",
     "blog#82",
   ],
+  ["recall-idle-game-ai-memory", "2027-03-09T07:00:00.000Z", "blog#170"],
 ];
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -185,20 +187,122 @@ test("the Skredda post ends by asking you to try it", () => {
 
 // A post that says in its first three lines that AI wrote it and that Stefan
 // edited it (blog#104). The lines are the body's first three non-empty ones,
-// as the file wraps them, so a later edit can't push it further down.
+// as the file wraps them, so a later edit can't push it further down. An MDX
+// post's import lines are code, not text, so they do not count.
+const ESM_IMPORT = /^import\s.*["'][^"']+["'];?\s*$/;
+
+const topLines = body =>
+  body
+    .split("\n")
+    .filter(line => line.trim() && !ESM_IMPORT.test(line))
+    .slice(0, 3)
+    .join(" ");
+
 test("a post that says AI wrote it says so in its first three lines", () => {
   for (const slug of [
     "building-an-ai-agent-team",
     "what-the-esrb-says-about-the-newest-ps5-games",
+    "recall-idle-game-ai-memory",
   ]) {
-    const top = bySlug(slug)
-      .body.split("\n")
-      .filter(line => line.trim())
-      .slice(0, 3)
-      .join(" ");
+    const top = topLines(bySlug(slug).body);
     assert.match(top, /\bAI\b/, `${slug}: no "AI" in its first three lines`);
     assert.match(top, /\bedited\b/, `${slug}: no "edited" in them`);
   }
+});
+
+// An MDX post imports its pictures above the text (blog#170). A reader sees
+// no import line, so it is not one of the three.
+test("the first three lines skip an MDX import, and stop at the third", () => {
+  const imports = [
+    'import { Image } from "astro:assets";',
+    'import first from "../../assets/images/recall/one.png";',
+    'import second from "../../assets/images/recall/two.png";',
+    'import third from "../../assets/images/recall/three.png";',
+  ].join("\n");
+  assert.match(
+    topLines(`${imports}\n\nAI wrote this post. I edited it.\n`),
+    /\bAI\b/,
+    "the AI line after four imports"
+  );
+  assert.doesNotMatch(
+    topLines("One.\n\nTwo.\n\nThree.\n\nAI wrote this post.\n"),
+    /\bAI\b/,
+    "the AI line as the fourth line of text"
+  );
+  // A wrapped line of text may start with the word.
+  assert.doesNotMatch(
+    topLines("I had to\nimport the save from a file\nby hand.\nAI wrote it.\n"),
+    /\bAI\b/,
+    "a line of text that starts with import"
+  );
+});
+
+// The pictures in a post: a Markdown image, or an MDX `<Image>` tag, each
+// with the alt text a screen reader says for it ("" when it has none).
+const pictures = text => [
+  ...[...text.matchAll(/!\[([^\]]*)\]\(/g)].map(([, alt]) => alt),
+  ...[...text.matchAll(/<Image\b[^>]*>/g)].map(
+    ([tag]) => tag.match(/\balt\s*=\s*"([^"]*)"/)?.[1] ?? ""
+  ),
+];
+
+test("a picture counts with its alt text, and one without has none", () => {
+  for (const [text, alts] of [
+    ["![The board, full](shot.png)", ["The board, full"]],
+    ["![](shot.png)", [""]],
+    ['<Image src={shot} alt="The board, full" width={390} />', ["The board, full"]],
+    ['<Image\n  src={shot}\n  alt="The board"\n  width={390}\n/>', ["The board"]],
+    ['<Image src={shot} alt="" />', [""]],
+    ["<Image src={shot} width={390} />", [""]],
+    ["[a link](https://hysas.itch.io/recall)", []],
+  ])
+    assert.deepEqual(pictures(text), alts, text);
+});
+
+test("every picture in a post has alt text", () => {
+  for (const { name, body } of posts())
+    for (const alt of pictures(body))
+      assert.ok(alt.trim(), `${name}: a picture with no alt text`);
+});
+
+// The Recall post (blog#170). Recall is a free game on itch.io, and the
+// blog's /recall/ page (blog#169) is its standing page there.
+const RECALL_POST = "recall-idle-game-ai-memory";
+
+// How many times `text` links the blog's own /recall/ page, by its path or
+// its full address. The game's page on itch.io and the studio's
+// buildforge.cloud/recall are other pages.
+const recallPageLinks = text =>
+  (text.match(/\]\((?:https:\/\/blog\.buildforge\.cloud)?\/recall\/?\)/g) ?? [])
+    .length;
+
+test("a link to the blog's /recall/ page counts, and another Recall page's does not", () => {
+  for (const [text, count] of [
+    ["[its page](/recall/)", 1],
+    ["[its page](https://blog.buildforge.cloud/recall/)", 1],
+    ["[its page](/recall)", 1],
+    ["[Recall](https://hysas.itch.io/recall)", 0],
+    ["[the studio's page](https://buildforge.cloud/recall)", 0],
+    ["[a post](/posts/recall-idle-game-ai-memory/)", 0],
+    ["[questions](/recall-faq/)", 0],
+  ])
+    assert.equal(recallPageLinks(text), count, text);
+});
+
+test("the Recall post links the blog's /recall/ page exactly once", () => {
+  const { data, body } = bySlug(RECALL_POST);
+  const links = recallPageLinks(`${data.title}\n${data.description}\n${body}`);
+  assert.equal(links, 1, `${links} links to /recall/`);
+});
+
+test("the Recall post's first link is the game's page on itch.io", () => {
+  const link = firstLink(bySlug(RECALL_POST).body);
+  assert.equal(link, "https://hysas.itch.io/recall", `first link is ${link}`);
+});
+
+test("the Recall post shows 3 pictures of the game", () => {
+  const shown = pictures(bySlug(RECALL_POST).body);
+  assert.equal(shown.length, 3, `${shown.length} pictures`);
 });
 
 test("no post or page has an em dash", () => {
