@@ -203,7 +203,7 @@ host in `RETIRED`, then the grep above.
 The ISO app is ISO 27001 Buddy at `https://iso.buildforge.no` (Stefan's
 decision 4458). `iso-pathfinder-buddy.lovable.app` still answers, with an older
 copy titled "ISO 27001 Guide", so a link there reaches a stale page, not a
-redirect. The repo and the 23 Feb post's slug keep the name
+redirect. The repo and the ISO post's slug keep the name
 `iso-pathfinder-buddy`.
 
 ## Comments (giscus)
