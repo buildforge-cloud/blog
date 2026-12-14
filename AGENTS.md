@@ -55,6 +55,25 @@ No admin panel / CMS — this is a git-based static site. To publish:
 4. Commit and push to `main` — `deploy.yml` rebuilds and redeploys automatically via
    the org's self-hosted runner, live within about a minute.
 
+**A post with pictures is `.mdx`** (blog#170 was the first). It imports each
+picture from `src/assets/<project>/`, the one copy the project's own page uses
+too, and shows it with `astro:assets`' `<Image>`, with a `width` (390 for a
+phone shot) and `densities={[1, 2]}`. A Markdown image shows at the file's own
+width, so a 780 px phone shot fills two desktop screens. The theme already
+centres, borders and zooms post pictures (`typography.css`, the post page's
+script). MDX reads a bare `<` or `{` as code, and `.prettierignore` skips
+`*.mdx`, so wrap its lines by hand. `tests/posts.test.mjs` fails on a picture
+with no alt text, and its "AI in the first three lines" check skips imports.
+
+**`/recall/` is a standing page like About, not a post** (blog#169):
+`src/content/pages/recall.mdx`, rendered by `src/pages/recall.astro`, its
+pictures in `src/assets/recall/`, copied from recall's `docs/itch/`. Its facts
+come from that README's page text alone, with no layer count, as the live
+itch.io page lags the README. It is MDX so each phone shot is an `Image` 300 px
+wide. `tests/recall-page.spec.mjs` (in `npm run test:pages`) allows exactly two
+links to the game on itch.io, near the top and at the end: a third, a
+`#comments` link too, fails. Copy the screenshots in again when recall's change.
+
 **What a post is for** (Stefan, decision 1245, 2026-10-12): the blog's main job
 is to get the products seen, and a post must still read as a person wrote it.
 The blog-post skill's identity block holds the rules (blog#53): a title in the
@@ -205,6 +224,15 @@ decision 4458). `iso-pathfinder-buddy.lovable.app` still answers, with an older
 copy titled "ISO 27001 Guide", so a link there reaches a stale page, not a
 redirect. The repo and the ISO post's slug keep the name
 `iso-pathfinder-buddy`.
+
+Recall, a free game, is at `https://hysas.itch.io/recall`, and the blog's own
+page for it is `/recall/` (blog#169). STRATEGY.md's Goal names it since
+blog#170, but `tests/products.mjs` does not list it yet (blog#170's question
+1). Its itch.io page has a "Support This Game" donate button, and itch.io
+counts the page's own visitors, though the game sends nothing. So a post never
+says "no payments", "nothing is collected" or "nothing is tracked":
+`tests/posts.test.mjs` fails when a post that links Recall's itch.io page says
+one, across a line wrap too.
 
 ## Comments (giscus)
 
