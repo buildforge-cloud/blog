@@ -22,7 +22,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 // port-only `listen` as nginx reads it, so a comment that names one does
 // not count (buildforge-starter#480).
 const FLOORS = {
-  "scripts/shared_checks.py": "1.16.4",
+  "scripts/shared_checks.py": "1.16.5",
   "tests/nginx_rig.py": "1.2.1",
 };
 
