@@ -2166,3 +2166,19 @@ passed.
 The same PR folds `changes.d/169.md` (the `/recall/` page) and
 `changes.d/170.md` (posts with pictures as MDX, and Recall's links) into
 AGENTS.md.
+
+## 2026-12-14: shared_checks 1.16.5 (#175)
+
+blog pinned shared_checks 1.16.4, and the starter has released 1.16.5 since
+(buildforge-starter#611). The new version refuses a `--source` with a
+`--from` that does not match the lock's. The floor in
+`tests/shared-checks.test.mjs` was raised to 1.16.5 first, and the test
+failed ("scripts/shared_checks.py is pinned at 1.16.4, below its floor
+1.16.5"). Then `python3 scripts/shared_checks.py update shared_checks 1.16.5`
+took the new version. `python3 scripts/shared_checks.py` says OK for all five
+pins, and the floor test passes.
+
+The starter's README at `shared_checks-v1.16.5` names 1.16.5 only in the
+"newest scanner" row. The steps after `update` in that row are for
+`compose_guard` and the secrets parts, and blog pins none of them, so
+nothing else changed. The PR also folds `changes.d/173.md` into AGENTS.md.
