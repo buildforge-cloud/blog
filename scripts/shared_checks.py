@@ -26,9 +26,9 @@ A project made by `scripts/init.py` already holds the lock and the release it
 names. A repo with no lock yet adopts with these commands:
 
     gh api -H "Accept: application/vnd.github.raw" \\
-      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.4" \\
+      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.5" \\
       > scripts/shared_checks.py
-    python3 scripts/shared_checks.py update shared_checks 1.16.4 \\
+    python3 scripts/shared_checks.py update shared_checks 1.16.5 \\
       --source https://github.com/buildforge-cloud/buildforge-starter.git
     python3 scripts/shared_checks.py update shell_reader 1.0.0
     python3 scripts/shared_checks.py update fetch_first 1.10.1
@@ -117,8 +117,10 @@ that repo, the tag and the part's path there (`source`), and the version the
 file declares, as for every part (since 1.16.1, buildforge-starter#588):
 v0.6.0 ships compose_guard 0.3.1. A repo takes such a part once with `update
 compose_guard <release> --from <its git URL> --path guards/compose_guard.py
---into .claude/hooks`, and after that with no flag; a `--source` given with
-`--from` is kept, and without it refused (1.16.3, buildforge-starter#587).
+--into .claude/hooks`, and after that with no flag. A `--source` without
+`--from` is refused (1.16.3, buildforge-starter#587); with it, it is kept
+only where the lock names no source or the same one (1.16.5,
+buildforge-starter#611).
 `release` refuses it here, and one name is one part. The
 rest: buildforge-starter's `docs/SHARED_PARTS.md`.
 
@@ -155,7 +157,7 @@ import types
 # the check runs on every push and commit, and a module it imports is paid on each run (1.16.4,
 # buildforge-starter#606).
 
-__version__ = "1.16.4"
+__version__ = "1.16.5"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCK = ROOT / "scripts" / "shared-checks.lock"
@@ -676,6 +678,13 @@ def update(name: str, version: str, source: str | None, into: str | None = None,
         print(f"REFUSING: {name} comes from {elsewhere['repo']}, as its pin says, never from a --source. To take it"
               " from another repo: --from <git URL> --path <its path there>.", file=sys.stderr)
         return 1
+    # ⚠️ With `--from`, `--source` is only written, never fetched from: one unlike the lock's moved every
+    # starter part's home without a word (buildforge-starter#611, from the review of ps-db#974).
+    if source is not None and from_repo is not None and lock.get("source") not in (None, source):
+        print(f"REFUSING: this lock's source is {lock['source']}, and --from takes {name} from {from_repo}, so"
+              " --source would only write over it. Leave --source out; to move the starter's own URL, update a"
+              " part it releases with --source.", file=sys.stderr)
+        return 1
     # ⚠️ One name is one part: a starter part of that name was dropped as "moved" (buildforge-starter#585).
     starters = [old for old, pin in lock["files"].items()
                 if "source" not in pin and pathlib.PurePath(old).stem == name]
@@ -742,7 +751,8 @@ def update(name: str, version: str, source: str | None, into: str | None = None,
     # ⚠️ The release's mode, both ways: git skips a hook that is not executable (buildforge-starter#166).
     mode = (ROOT / relative).stat().st_mode
     (ROOT / relative).chmod(mode | 0o111 if executable else mode & ~0o111)
-    # ⚠️ A `--source` given with `--from` is kept, where 1.16.0 dropped it (buildforge-starter#588).
+    # ⚠️ A `--source` given with `--from` is kept, where 1.16.0 dropped it (buildforge-starter#588), once the
+    # refusal above has made sure it names no other starter than the lock's (buildforge-starter#611).
     if not elsewhere or given_source:
         lock["source"] = source
     # ⚠️ **A release that MOVED the check leaves its old pin behind** unless dropped here, and its
