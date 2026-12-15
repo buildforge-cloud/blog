@@ -185,6 +185,34 @@ test("the Skredda post ends by asking you to try it", () => {
   assert.doesNotMatch(body, /\btrial\b/i, "the line card 4497 cut is back");
 });
 
+// The 17-downloads post set a reading for 1 December, judged by a doubling
+// (blog#156). It gives the result before it goes live: when it was read, both
+// ranges, and the verdict by that rule.
+const DOWNLOADS_POST = "17-downloads-a-plan-before-more-code";
+
+test("the 17-downloads post gives its reading, with the dates and the verdict", () => {
+  const { body } = bySlug(DOWNLOADS_POST);
+  const reading = body.split(/^## /m).at(-1).replace(/\s+/g, " ");
+  for (const said of [
+    "15 December",
+    "18 September to 30 October",
+    "1 to 30 November",
+    "did not double",
+  ])
+    assert.ok(reading.includes(said), `its last section lacks "${said}"`);
+});
+
+test("the 17-downloads post does not end on a reading still to come", () => {
+  const { data, body } = bySlug(DOWNLOADS_POST);
+  const last = body
+    .trim()
+    .split(/\n\s*\n/)
+    .at(-1)
+    .replace(/\s+/g, " ");
+  assert.doesNotMatch(last, /\bset for 1 December\b/, `it ends: ${last}`);
+  assert.doesNotMatch(data.description, /next step is two readings/i);
+});
+
 // A post that says in its first three lines that AI wrote it and that Stefan
 // edited it (blog#104). The lines are the body's first three non-empty ones,
 // as the file wraps them, so a later edit can't push it further down. An MDX
