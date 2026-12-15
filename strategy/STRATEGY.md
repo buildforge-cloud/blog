@@ -29,10 +29,11 @@ Source: the user stories in the issues named above.
 ## Now
 
 A written post is not a step: its date is pinned in `QUEUED` in `tests/posts.test.mjs`, and it goes live at the 07:05 UTC deploy on that day.
-1. Before 19 Jan: add Vedlikeholdsloggen 1.3's 1 Dec reading to the 17-downloads post (blog#156).
 
-Source: blog#156. The post steps that left Now, with their issues, are in
-`docs/ENGINEERING_LOG.md` (blog#162).
+None yet.
+
+Source: the steps that left Now, with their issues, are in
+`docs/ENGINEERING_LOG.md` (blog#162, blog#156).
 
 ## Not doing
 
