@@ -2212,3 +2212,21 @@ reading still to come. Both failed on the old text.
 STRATEGY.md's Now step 1 was this reading. It leaves Now in the same PR, as
 blog#162 did with done steps, so Now says "None yet". The PR also folds
 `changes.d/175.md` (the shared_checks 1.16.5 floor) into AGENTS.md.
+
+## 2026-12-16: the LinkedIn rules leave AGENTS.md (#178)
+
+`AGENTS.md` was 41,645 bytes, over the 40,000 limit (doc_bytes). The rules for
+LinkedIn drafts, Articles and covers moved word for word to
+`docs/linkedin-drafts.md`, and a three-line pointer took their place.
+`AGENTS.md` is now 38,045 bytes. A session needs those rules only when it
+writes a draft, and the tests hold most of them.
+
+The doc is beside `docs/linkedin/`, not in it: `tests/linkedin.test.mjs` and
+`tests/posts.test.mjs` read every `.md` in that folder as a draft.
+
+A script checked the move: failed before it (41,645 bytes, no doc, no
+pointer), passed after it, with the old text whole in the new doc and nothing
+else in `AGENTS.md` changed.
+
+If `AGENTS.md` nears the limit again, the next part to move is "Shared parts
+(blog#19)" in its Deployment section.
