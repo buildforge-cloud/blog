@@ -390,9 +390,9 @@ test("the About page links each public product", () => {
     );
 });
 
-// The free guard pack post (blog#159). It names the Kit as plain
-// information: one link to its page, and no second one that would read as
-// a push to sign up. The pack it is about is a public repo of the org.
+// The free guard pack post (blog#159). The pack it is about is a public repo
+// of the org. The paid Kit it names was a test that ended with no sign-ups
+// (blog#180), so its page is gone and nothing here may link it.
 const GUARD_POST = "claude-code-hooks-stop-agent-breaking-production";
 
 // How many times `text` names the Kit's page, as a link or as bare text.
@@ -411,10 +411,47 @@ test("a link to the Kit's page counts, and another page's does not", () => {
     assert.equal(kitLinks(text), count, text);
 });
 
-test("the guard pack post links the Kit's page exactly once", () => {
-  const { data, body } = bySlug(GUARD_POST);
-  const links = kitLinks(`${data.title}\n${data.description}\n${body}`);
-  assert.equal(links, 1, `${links} links to /kit`);
+test("no post, page, LinkedIn draft, STRATEGY.md or blog-post skill names the Kit's page", () => {
+  for (const { name, data, body } of [...posts(), ...markdownIn(PAGES)])
+    assert.equal(
+      kitLinks(`${data.title}\n${data.description ?? ""}\n${body}`),
+      0,
+      name
+    );
+  for (const name of readdirSync(LINKEDIN).filter(n => n.endsWith(".md")))
+    assert.equal(
+      kitLinks(readFileSync(new URL(name, LINKEDIN), "utf8")),
+      0,
+      `docs/linkedin/${name}`
+    );
+  assert.equal(kitLinks(strategy), 0, "strategy/STRATEGY.md");
+  const skill = "../.claude/skills/blog-post/SKILL.md";
+  assert.equal(
+    kitLinks(readFileSync(new URL(skill, import.meta.url), "utf8")),
+    0,
+    "the blog-post skill"
+  );
+});
+
+test("the guard pack post ends on the Kit's test as over, and the free pack", () => {
+  const last = bySlug(GUARD_POST).body.split("\n## ").at(-1);
+  const text = last.replace(/\s+/g, " ");
+  assert.match(text, /\bthe test has ended\b/);
+  assert.doesNotMatch(text, /\b16 December\b/, "the old end date, as to come");
+  assert.match(
+    last,
+    /\]\(https:\/\/github\.com\/buildforge-cloud\/buildforge-guards\/?\)/,
+    "no link to the guard pack in the last section"
+  );
+});
+
+test("the guard pack post keeps the date it went live", () => {
+  const { data } = bySlug(GUARD_POST);
+  assert.equal(
+    new Date(data.pubDatetime).toISOString(),
+    "2026-12-04T13:39:00.000Z"
+  );
+  assert.equal(data.modDatetime, undefined, "modDatetime moves it up the list");
 });
 
 test("the guard pack post links the public guard pack", () => {
