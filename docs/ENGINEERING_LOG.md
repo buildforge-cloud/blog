@@ -2230,3 +2230,26 @@ else in `AGENTS.md` changed.
 
 If `AGENTS.md` nears the limit again, the next part to move is "Shared parts
 (blog#19)" in its Deployment section.
+
+## 2026-12-18: the guard post says the Kit test has ended (#180)
+
+The Buildforge Kit's 14-day test ended with 0 sign-ups of the 50 it needed,
+and Stefan stopped it (card 6654). profile-homepage#156 takes its page down,
+with a 301 to the front page. The guard pack post still called the test open
+and linked that page.
+
+- The post's last section is now "The kit nobody signed up for": what the Kit
+  was meant to be, that nobody signed up, and that the guard pack stays free.
+  The price, the three parts and the plan to e-mail each address are cut:
+  with no address there is nobody to write to.
+- It has an `_Update, 18 December 2026: ..._` first paragraph (blog#52's
+  form, with the day, as the post is from the same month). blog#52 says not to
+  rewrite the old body; blog#180 asked for this section to be rewritten.
+- `pubDatetime` is unchanged and there is no `modDatetime`:
+  `getSortedPosts.ts` sorts on it, so it would move the post up the list.
+- The blog-post skill no longer names the Kit's page as one to link.
+
+Tests first, in `tests/posts.test.mjs`. "Links the Kit's page exactly once"
+became "nothing links it", over every post, page, LinkedIn draft, STRATEGY.md
+and the skill. New: the last section says the test has ended and links the
+pack, and the post keeps its date.
