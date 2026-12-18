@@ -410,9 +410,7 @@ post" section — re-read it if unsure, don't assume the schema from memory):
   Chrome Web Store page; its repo is private, blog#70). The identity block's
   product links use the first four.
   [buildforge.cloud](https://buildforge.cloud) is also a fine generic fallback
-  link. The Kit's page (`https://buildforge.cloud/kit`) is public: the guard
-  pack post links it once, as information, not a sign-up push (blog#159).
-  Recheck this list before linking anything new; it'll
+  link. Recheck this list before linking anything new; it'll
   drift as projects go public or get gated.
 - Before treating the draft as done, run it against **both** the "AI writing tells
   to avoid" and the "Structural tells" sections above — check for em dashes

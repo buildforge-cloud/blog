@@ -11,6 +11,9 @@ tags:
 description: buildforge-guards is a free pack of Claude Code hooks. They refuse docker compose up on live containers and git push to main. Why I wrote them, and the commands they missed.
 ---
 
+_Update, 18 December 2026: the test of a paid kit has ended, and the last
+section now says how it went._
+
 AI wrote this post, as it wrote the Claude Code hooks, or guards, that the
 post is about. I read it before it went live.
 
@@ -181,19 +184,11 @@ file write to a subagent, as above. Most sessions write their own files, and
 there it would refuse every write, so it's installed by hand, in a project
 that works that way.
 
-## A kit that isn't built
+## The kit nobody signed up for
 
-The guard pack is also meant to be one part of a bigger, paid bundle, the
-Buildforge Kit, and the Kit doesn't exist yet.
-[The Kit's page](https://buildforge.cloud/kit) lists three parts: the
-project template I start from, these guards with my other safety checks
-(such as a scan for secrets on every commit), and a playbook with what it
-costs each month to build and run products with AI agents, what broke and
-why. It would cost about 39 USD, once. The page is a test of whether anyone
-wants it. It has a form for an e-mail address, and with fewer than 50
-addresses in the 14 days after it went live, I don't build it. Those 14 days
-end on 16 December 2026.
-
-On 16 December I count. Under 50, the Kit stops there, and each address gets
-one e-mail saying so. The guard pack is public and MIT licensed already, so
-it doesn't wait on that count.
+The guard pack was also meant to be one part of a bigger, paid bundle, the
+Buildforge Kit. I put up a page to see if anyone wanted it before I built it,
+and in 14 days nobody left an e-mail address, so the test has ended and I'm
+not building the Kit. The
+[guard pack](https://github.com/buildforge-cloud/buildforge-guards) stays as
+it is, public, free and MIT licensed.
