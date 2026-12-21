@@ -81,6 +81,12 @@ words a searcher types, the product linked at its first mention, short plain
 sentences, no em dash and no sales pitch. `tests/blog-post-skill.test.mjs`
 fails if the old "not traffic" or "not selling" text comes back.
 
+**The brief comes first** (Stefan 6869, blog#186): every post and LinkedIn
+text starts from the six-line brief in step 0 of the blog-post skill, before
+any draft line. A paragraph with no answer to "why does this reader care?" is
+cut, even when the issue asked for it, and the cold read asks the same. The
+same test fails if the brief, the paragraph pass or the cold read is removed.
+
 To retitle a live post, change only `title` and `description`. The URL comes
 from `slug`, so it stays, and the OG image is rebuilt with the new title. When
 a later post shows an old claim was wrong, the old post gets one italic first
@@ -89,7 +95,11 @@ the newer post. Do not rewrite the old body (blog#52).
 
 **LinkedIn drafts and Articles** are in `docs/linkedin/`: read
 `docs/linkedin-drafts.md` before you write or change one, its cover, or
-`tests/linkedin.mjs`. Stefan posts them himself; nothing in the repo does.
+`tests/linkedin.mjs`. Stefan posts them himself; nothing in the repo does. A
+draft need not be named after a post, and its one link, if any, is its last
+line: a published post or one of `PRODUCT_URLS` in `tests/linkedin.mjs`. A
+product made public goes in that constant and in the skill's list of public
+products, or `npm test` fails (blog#186).
 
 **`strategy/STRATEGY.md`** (decision 1943, blog#50) holds the blog's goal,
 readers, next three steps ("Now"), what it will not do, and how it is

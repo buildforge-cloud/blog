@@ -797,6 +797,7 @@ const DRAFTS = new URL("../docs/linkedin/", import.meta.url);
 const POSTS = new URL("../src/content/posts/", import.meta.url);
 const REQUIRED = [
   "building-an-ai-agent-team",
+  "ps-db-built-with-ai-agents",
   "what-the-esrb-says-about-the-newest-ps5-games",
 ];
 const ARTICLES = ["building-an-ai-agent-team"];
