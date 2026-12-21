@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 // The oldest release each part may be pinned at: a downgrade fails here.
-// shared_checks 1.16.4 (blog#173) is the starter's current pin tool; since
+// shared_checks 1.16.6 (blog#182) is the starter's current pin tool; since
 // 1.13.2 it refuses a pin with no version (buildforge-starter#416), and
 // since 1.16.4 its pin check imports only what it uses
 // (buildforge-starter#606).
@@ -22,7 +22,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 // port-only `listen` as nginx reads it, so a comment that names one does
 // not count (buildforge-starter#480).
 const FLOORS = {
-  "scripts/shared_checks.py": "1.16.5",
+  "scripts/shared_checks.py": "1.16.6",
   "tests/nginx_rig.py": "1.2.1",
 };
 

@@ -122,9 +122,13 @@ the morning it goes live. To check one before merge, give it a past
 `pubDatetime`, `npm run build`, `npx playwright test`, then restore the date
 (blog#92 did this for two posts).
 
-A post tied to a dated event outside the weekly queue (the Kit's test, which
-ends 16 Dec) is dated when it is written and goes live at its merge, after
-Stefan's yes. It gets no `QUEUED` line and no Now step (blog#159).
+A post tied to a dated event outside the weekly queue (such as the Kit's test
+in December 2026) is dated when it is written and goes live at its merge,
+after Stefan's yes. It gets no `QUEUED` line and no Now step (blog#159). When
+the event is over, update the post's text and give it an `_Update, ..._`
+first paragraph. The Kit's page is gone, so `tests/posts.test.mjs` fails on a
+link to `buildforge.cloud/kit` in a post, page, LinkedIn draft, STRATEGY.md or
+the blog-post skill (blog#180).
 
 GitHub can start a scheduled run late when Actions is busy, and it turns schedules
 off in a public repo after 60 days with no repository activity. If a scheduled
