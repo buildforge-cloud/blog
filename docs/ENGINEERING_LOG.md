@@ -2318,3 +2318,31 @@ the reader is.
 The tests hold that the rules are in the skill, not that a writer follows
 them: the brief and each reader's answers in the PR body show that. The text
 itself is rewritten in #187.
+
+## 2026-12-21: a LinkedIn text on how ps·db was built, for architects (#187)
+
+The ESRB text was rejected (decision 6869), so this is a new text with its own
+brief, `docs/linkedin/ps-db-built-with-ai-agents.md`. Its point: when AI agents
+write the code, the architect's job is to name every user of the system, human
+or not, and what must be proven for each. ps·db is the example, named once. The
+story is a published one: every browser test passed while Google did not know
+297 of 300 sampled pages, because the crawler's version of a game page linked
+to no other game.
+
+- A first version opened with the 297 pages. The review sent it back: Stefan
+  asked for how ps·db was built first, then the finding (card 6852).
+- The checking agent came in late September, after the Google miss. The text
+  gives the date, or it reads as if that agent missed the links.
+- Counts of merged changes and commits were cut: none of them serves the point.
+  The brief, each claim's source and every cold read are in the PR body.
+- The text does not say that everything that goes live waits for Stefan's yes,
+  though the agent-team post did in November. ps·db's weekly data now goes live
+  by itself, unless a hold rule stops it (its README).
+- It stops at the links being added in September. A line on the 168 pages still
+  unknown in mid-October was cut: two readers could not tell what 168 was out
+  of, and one took it to mean the fix had failed. Why they were unknown is not
+  proven.
+- `REQUIRED` in `tests/linkedin.test.mjs` names the new file.
+
+The PR also folds `changes.d/186.md` (the brief, and a draft's one link) into
+AGENTS.md.
