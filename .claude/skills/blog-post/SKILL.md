@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: Helps write posts for Stefan's dev-journey blog (blog.buildforge.cloud) — turns a rough idea into a Gemini research prompt grounded in the blog's real identity, then turns Gemini's research back into an actual post file under src/content/posts/. Use when asked to write a blog post, brainstorm a post idea, turn a project incident/session into a post, or "help me research a post."
+description: Helps write posts for Stefan's dev-journey blog (blog.buildforge.cloud) — turns a rough idea into a Gemini research prompt grounded in the blog's real identity, then turns Gemini's research back into an actual post file under src/content/posts/. Use when asked to write a blog post, brainstorm a post idea, turn a project incident/session into a post, or "help me research a post." Also use before writing a LinkedIn text about a project, because its brief (step 0) and reader checks (steps 6 and 7) apply there too.
 ---
 
 # Blog Post
@@ -28,11 +28,27 @@ format rules come from blog#30. If a line further down disagrees, this block win
   also still worth rereading years from now. Both come from the same thing: *why*
   a decision was made, and the wrong turns on the way. A flat list of "did X, then
   did Y" fails both.
-- **Audience**: people who search for the problem a post is about. Most are
+- **Audience of a post**: people who search for the problem it is about. Most are
   developers: one who wants a small site in Google, one who uses coding agents,
   one who fights a GitHub Actions setting. Some are users of the products. Not
   written *for* recruiters or *for* a subreddit. `strategy/STRATEGY.md` "Users"
   keeps the current list.
+- **Audience of a LinkedIn text**: Stefan's LinkedIn network, architects, IT leads
+  and consultants who know him only from his work as an architect. Their question
+  is what building with AI agents means for how systems are designed and built. A
+  side project is told through his field, never as a product pitch. Stefan
+  (21 Dec 2026): "My linkedin network know only my professional backgrund so the
+  spin on the article must relate to my background not marketing ps-db as a tool".
+- **Angle**: it follows from where the text goes and what it is for. A post on
+  this blog and a LinkedIn text both start from Stefan's professional side: how
+  the thing was built, what he decided, what he learned. A post still gets the
+  products seen the way "Why it exists" says, by being worth reading, not by
+  pitching. Text with the one job of marketing a product (a product site, a store
+  page, outreach) leads with what the product does for its users. Stefan
+  (21 Dec 2026): "not everything I post need to start from my professional side,
+  Linkedin posts and the buildforge.cloud blog yes, but if im writing for
+  marketing with the sole purpose of highlighting the pros of the product then of
+  course it needs another spin on things."
 - **Throughline**: a mix of learning journey and experimentation. There is no
   fixed narrative arc ("becoming a developer," "building a startup") to keep
   consistent. Posts can be about very different things, as long as they are
@@ -103,10 +119,12 @@ trap given the subject matter looks like technical documentation from a distance
   diffs, or verbose logs don't belong pasted into the narrative — link to the
   commit/PR (only for this repo or the guard pack, the public ones — see the colophon note below)
   or summarize the shape of it in prose instead of dumping it.
-- **Select facts by what they changed, not by whether they're true.** A detail
-  earns its place if it changed my thinking, or if it shows what the work actually
-  felt like. Not because it was hard-won, not because it's interesting on its own,
-  not because it took ages to find out. Everything else already lives in the
+- **Select facts by what they do for the reader, not by whether they're true.** A
+  fact must first serve the brief's one point for the brief's reader (step 0). Of
+  those, a detail earns its place if it changed my thinking, or if it shows what
+  the work actually felt like. Not because it was hard-won, not because it's
+  interesting on its own, not because it took ages to find out, not because the
+  issue lists it. Everything else already lives in the
   project's own log and issues, and belongs there instead. Watch precision
   specifically: a timestamp to the minute, a duration to the tenth of a second, an
   exact worker count — that level of precision is report register. Unless the
@@ -184,6 +202,36 @@ Any one of these is worth a restructure, not a tweak:
 
 ## Workflow
 
+### 0. Write the brief before anything else
+
+Write six lines, in the conversation, or in the PR body when a worker writes the
+text. A LinkedIn text needs them too (`docs/linkedin-drafts.md`). With a vague
+seed, a line may not have its answer yet: mark it open, and close it from step 1's
+answers and step 2's research. No draft line comes before all six are filled.
+
+1. **Channel and angle**: where the text goes and what it is for, and the angle
+   that follows (see "Angle" in the identity block).
+2. **Reader**: who exactly. For LinkedIn: architects, IT leads and consultants in
+   Stefan's network, who know him only from work. For a post: the searcher with
+   the problem.
+3. **What they care about**: their problem or question, in their words.
+4. **The one point**: one sentence, "<reader> should care because ...". A fact
+   about the product ("23 of 90 are Mature") is not a point.
+5. **After reading they should**: think or do one thing. This steers the draft.
+   A post or a LinkedIn text itself still has no call to action.
+6. **Facts kept, and facts cut**: the facts that serve the point, and each one cut
+   with why.
+
+The point wins over a fact list. When the seed or the issue lists facts that do
+not serve the point, cut them and say so in the PR, even when it says to keep
+them. If line 4 is still open when the draft would start, there is no text to
+write yet: say that instead of drafting.
+
+This step exists because a LinkedIn text passed every other rule in this file and
+Stefan still rejected it (decision 6869): nobody had asked why its reader should
+care. "Before and after" below works through that text, and blog#186 has the
+research behind the brief.
+
 ### 1. Gather what's specific to *this* post
 
 Don't re-ask about the blog's identity above — that's fixed. Only ask for what's
@@ -213,8 +261,8 @@ further.
 
 ### 2. Produce the Gemini research prompt
 
-This is the actual deliverable of this step. Fill the template below in from step
-1's answers and the fixed identity block above, and output it as a single
+This is the actual deliverable of this step. Fill the template below in from the
+brief, step 1's answers and the fixed identity block above, and output it as a single
 copy-pasteable fenced block. Don't call Gemini yourself — hand the prompt back for
 the user to run.
 
@@ -230,7 +278,8 @@ WHAT THE BLOG IS:
 - It is also my personal record of building things, mostly with AI agents doing
   the actual implementation.
 - Readers: people who search for the problem this post is about. Mostly
-  developers.
+  developers. This post's reader: {the reader, and what they care about}
+- The point it makes for that reader: {the one point, or "open: help me find it"}
 - No fixed narrative arc. Posts vary; the throughline is honesty about what
   actually happened.
 - Voice: personal journal, first person, informal, short plain sentences.
@@ -289,6 +338,10 @@ in understanding or the experience underneath it. Two shapes that reliably work:
 
 - "I believed X. Then Y happened. Now I think Z."
 - "Here is what it is actually like to do W."
+
+Then end it with the brief's point: "... and here is why that matters to
+{reader}." A spine that stops at "Now I think Z" says what changed for me and
+leaves the reader out.
 
 "SEO problems on ps·db" is a topic, not a spine. "SEO is the first thing I've built
 where I can't see whether I'm right" is a spine.
@@ -412,18 +465,87 @@ post" section — re-read it if unsure, don't assume the schema from memory):
   [buildforge.cloud](https://buildforge.cloud) is also a fine generic fallback
   link. Recheck this list before linking anything new; it'll
   drift as projects go public or get gated.
-- Before treating the draft as done, run it against **both** the "AI writing tells
-  to avoid" and the "Structural tells" sections above — check for em dashes
-  specifically, since they're easy to drop in without noticing, and check the
-  section headers against the spine and against the source doc. Then check the
+- Before treating the draft as done, and again after step 6's cuts, run it against
+  **both** the "AI writing tells to avoid" and the "Structural tells" sections
+  above. Check for em dashes specifically, since they're easy to drop in without
+  noticing, and check the section headers against the spine and against the source
+  doc. Then check the
   identity block's "How a post gets seen" list: a searcher's `title`, the
   product linked at its first mention, the deep link, no closing twist line.
 
-### 6. Wrap
+### 6. Ask "why does this reader care?" of every paragraph
+
+The lists above check how a line sounds. This checks whether it should be there,
+so do it as soon as a draft exists. For each paragraph, write one line that
+answers "why does this reader care?" for the brief's reader. Skip the AI line, the
+hashtags and the link: they are required form.
+
+- **No answer: cut the paragraph**, even when it is true, checked or asked for.
+- **"It explains the paragraph above" is not an answer.** A paragraph that only
+  explains another one stays or goes with it.
+- **A partial answer: keep it and deepen it** until the answer is whole.
+
+### 7. The cold read asks why too
+
+Step 6 is the writer's answer. Before merge, a fresh subagent gives the reader's.
+It gets the text, pasted into its prompt, and one line on who it is: "you are an
+enterprise architect who knows the writer from work" for LinkedIn, or the searcher
+and their problem for a post. Never tell it the brief or the point. It answers:
+
+1. Per paragraph: "why should I care?"
+2. "What is the one point, and what would you do next?"
+3. Every word or reference it cannot follow.
+
+The AI line, the hashtags and the link need no answer here either. A paragraph with no answer, a point that differs from the brief's, or a word it
+cannot follow is a send-back: fix it and ask a new reader, until one has none of
+the three. Every round's answers go in the PR body.
+
+### 8. Wrap
 
 Point the user at `npm run dev` → `https://dev.buildforge.cloud/absproxy/5177/` (or
 `astro dev --background` per this repo's dev-server convention) to preview before
 the post is merged. The push to `main` is what publishes it.
+
+## Before and after: the ESRB text
+
+A LinkedIn text about ps·db, Stefan's free site for finding PS5 games, passed every
+check and was merged (blog#185). Stefan rejected it (decision 6869): "Why should I
+as a reader care about 'I used that data to count how many new PS5 games are rated
+Mature'".
+
+**Before: the brief that was never written.**
+
+- Reader: not named. In effect, gamers.
+- The one point: "23 of 90 new PS5 games are rated Mature". That is a fact, not a point.
+
+**After: the brief.**
+
+- Channel and angle: LinkedIn, so his work as an architect.
+- Reader: architects and IT leads in his network.
+- What they care about: what AI agents can really build, and what a person still
+  has to decide.
+- The one point: they should care because "I tested AI agents on a small problem
+  from my gamer years, and here is what it taught me about building systems".
+- After reading they should: look at how the setup works.
+- Facts kept: what he decides and what the agents do. Facts cut: every rating and
+  count, because none says anything about building systems.
+
+**The question, asked of the old text: why does an architect care?**
+
+- "I say what I want in plain words, and AI agents write the code and test it": a
+  partial answer, as it says who did what. It stays, and is deepened with what
+  worked and what did not.
+- "I used that data to count how many new PS5 games are rated Mature...": No answer.
+  Cut. The lines on what the ESRB is only explain it, so they go too.
+- "ps·db lists 90 games ... 23 of the 90 are Mature": No answer. Cut, though the
+  numbers were checked and the issue asked for them.
+
+**The shape of the after text.** Each fact is checked in the record before use:
+
+> ps·db merges two public game databases that sometimes disagree, and refreshes
+> itself every week. [What I decided, and what the agents did, from the record.]
+> [One thing that did not work, from a published post.] [What that means for people
+> who design systems.]
 
 ## Inspiration, not a template
 
