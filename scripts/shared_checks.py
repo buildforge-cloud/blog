@@ -26,9 +26,9 @@ A project made by `scripts/init.py` already holds the lock and the release it
 names. A repo with no lock yet adopts with these commands:
 
     gh api -H "Accept: application/vnd.github.raw" \\
-      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.5" \\
+      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.6" \\
       > scripts/shared_checks.py
-    python3 scripts/shared_checks.py update shared_checks 1.16.5 \\
+    python3 scripts/shared_checks.py update shared_checks 1.16.6 \\
       --source https://github.com/buildforge-cloud/buildforge-starter.git
     python3 scripts/shared_checks.py update shell_reader 1.0.0
     python3 scripts/shared_checks.py update fetch_first 1.10.1
@@ -126,19 +126,12 @@ rest: buildforge-starter's `docs/SHARED_PARTS.md`.
 
 ## buildforge-starter: release
 
-1. Change the check and bump its `__version__`.
-2. `python3 scripts/shared_checks.py release scripts/check_secrets.py` --
-   pins the new bytes in the lock. Refused anywhere but this repo, and
-   refused if that version is already tagged: a release never changes.
-3. Merge, then tag the merge commit, which is what `update` fetches:
-   `git tag check_secrets-v<version> <merge sha> && git push origin check_secrets-v<version>`
-
-A new shared check joins the same way, with a `__version__` (a comment line
-in a file that is not Python). A release that needs a newer release of
-another part, or a new part, says so on its `__needs__` line, below its
-`__version__` (a Python file only, for now). `update` reads where a check
-lives from the tag's own lock, so it finds one the repo never held, makes
-its folder, and, when a release moved it, drops the old pin and names it.
+`release` pins an edited check at its new `__version__`, in buildforge-starter
+only. Its steps, and how a new check joins: `scripts/secretslib/pin_release.py`,
+which runs it there and which no other repo needs (since 1.16.6,
+buildforge-starter#616). `update` reads where a check lives from the tag's own
+lock, so it finds one the repo never held, makes its folder, and, when a
+release moved it, drops the old pin and names it.
 
 Stdlib and git only, like everything a hook or `init.py` imports.
 """
@@ -157,7 +150,7 @@ import types
 # the check runs on every push and commit, and a module it imports is paid on each run (1.16.4,
 # buildforge-starter#606).
 
-__version__ = "1.16.5"
+__version__ = "1.16.6"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCK = ROOT / "scripts" / "shared-checks.lock"
@@ -400,7 +393,7 @@ PARTS = ((SHELL_PART, SHELL_MODULE, "which reads each step's script for the fetc
          (PART, MODULE, "which holds each job to a fetch before tests that need gitleaks",
           {"unfetched_suites": None, "FETCH_COMMAND": str}))
 # ⚠️ **A part another pinned file loads by its path takes no `--into`** (buildforge-starter#347,
-# buildforge-starter#374). Who loads each: this file `fetch_first` and `shell_reader`; the scanner
+# buildforge-starter#374). Who loads each: this file `fetch_first`, `shell_reader` and `pin_release`; the scanner
 # `gitleaks_pin`, `gitleaks_run` and its rules; the hook and `secrets.yml` the scanner and this file;
 # git the hook; GitHub a workflow; `security-scan.yml` its part; the tests the runner switch and the
 # skip rule, `tests._pinned` (buildforge-starter#423); a target's workflows `runner_tools`
@@ -558,6 +551,12 @@ def verify() -> int:
     return 0
 
 
+# ⚠️ **Only buildforge-starter runs this, so no other repo takes it or is told it lacks it**
+# (buildforge-starter#616): there, `release` refuses before it loads it. Not held to its pin before it
+# runs, unlike `PARTS`: its own next release is an edit of it. The check holds it to that pin.
+RELEASE_PART = "scripts/secretslib/pin_release.py"
+
+
 def release(path: str) -> int:
     lock = load_lock()
     # ⚠️ **One key per file, whatever the spelling**: `./scripts/x.py` became a SECOND entry beside
@@ -585,33 +584,13 @@ def release(path: str) -> int:
         print(f"REFUSING: only {lock['source']} releases; this is {origin or 'a repo with no origin'}.",
               file=sys.stderr)
         return 1
-    try:
-        data = (ROOT / relative).read_bytes()
-    except OSError:
-        print(f"REFUSING: there is no {relative} to release.", file=sys.stderr)
+    data, _ = held(RELEASE_PART)
+    part, why, _ = (None, "cannot be read", "") if data is None else _load_one(
+        RELEASE_PART, "_shared_checks_pin_release", {"pin_release": None}, data)
+    if part is None:
+        print(f"REFUSING: {RELEASE_PART}, which pins a release, {why}. Put it back from git.", file=sys.stderr)
         return 1
-    version = declared_version(data)
-    if version is None:
-        print(f'REFUSING: {relative} declares no `__version__ = "x.y.z"` line'
-              ' (`# __version__ = "x.y.z"` in a file that is not Python).', file=sys.stderr)
-        return 1
-    # ⚠️ **The TAG is the release, not the version number**: until it exists a number may be re-pinned,
-    # after it never, since a project trusts those bytes forever. Could not ask is not "not tagged".
-    tag = f"{pathlib.PurePath(relative).stem}-v{version}"
-    tagged = git("ls-remote", "--tags", lock["source"], f"refs/tags/{tag}")
-    if tagged.returncode != 0:
-        print(f"REFUSING: could not ask {lock['source']} whether {tag} is released.", file=sys.stderr)
-        return 1
-    if tagged.stdout.strip():
-        print(f"REFUSING: {tag} is released, and a release never changes.", file=sys.stderr)
-        return 1
-    lock["files"][relative] = {"version": version, "sha256": hashlib.sha256(data).hexdigest()}
-    if (ROOT / relative).stat().st_mode & 0o100:
-        lock["files"][relative]["executable"] = True
-    save_lock(lock)
-    print(f"Pinned {relative} {version}. After the merge, tag the merge commit:")
-    print(f"  git tag {tag} <merge sha> && git push origin {tag}")
-    return 0
+    return part.pin_release(lock, relative, ROOT, git, declared_version, save_lock)
 
 
 def fetch(source: str, tag: str, name: str, path: str | None = None) -> tuple[str, bytes, bool] | None:
