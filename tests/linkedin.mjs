@@ -2,11 +2,13 @@
 // tests/linkedin.test.mjs checks it and runs it on each draft. Nothing posts a
 // draft: Stefan edits it and posts it himself.
 //
-// A draft is the post's text as it is pasted: one paragraph per line, and
-// its file is named after the post's slug.
+// A draft is the text as it is pasted: one paragraph per line. It has its own
+// point, so its file has its own name, and its link is the one that serves
+// that point (blog#186).
 
 import { parse } from "yaml";
 import { pngTitle } from "../scripts/png-title.mjs";
+import { PRODUCTS } from "./products.mjs";
 
 // An Article's headline: its first line after "# ", without a CRLF's \r;
 // undefined when the first line is not a "# " headline.
@@ -39,8 +41,27 @@ const hashtagsIn = text =>
     /\p{L}/u.test(tag)
   ).length;
 
-// Each rule the draft breaks, in plain words; none is [].
-export function linkedinProblems(text, slug) {
+// The product pages a draft may link: the ones the blog-post skill lists as
+// public. A test holds the two lists the same.
+export const PRODUCT_URLS = [
+  ...PRODUCTS.map(([, url]) => url),
+  "https://commentfinder.buildforge.no/",
+];
+
+// A draft links one thing, on its last line: a published post or a listed
+// product. It may also link nothing. A last line that is only an address
+// ("ps-db.cloud") is a link too: LinkedIn makes it one.
+function linkIsFine(lines, slugs) {
+  const last = lines.at(-1)?.trim() ?? "";
+  const linked = [...slugs.map(postUrl), ...PRODUCT_URLS].includes(last);
+  const rest = linked ? lines.slice(0, -1) : lines;
+  if (rest.some(line => /https?:\/\//i.test(line))) return false;
+  return linked || !/^[^\s#]+\.[^\s#]+$/.test(last);
+}
+
+// Each rule the draft breaks, in plain words; none is []. `slugs` are the
+// published posts'.
+export function linkedinProblems(text, slugs) {
   const problems = [];
   const lines = text.split("\n").filter(line => line.trim());
   const words = wordsIn(text);
@@ -48,8 +69,10 @@ export function linkedinProblems(text, slug) {
     problems.push(`${words} words, not 120 to 200`);
   if (!/\bAI\b/.test(lines[0]))
     problems.push('its first paragraph does not say "AI"');
-  if (lines.at(-1)?.trim() !== postUrl(slug))
-    problems.push(`its last line is not ${postUrl(slug)}`);
+  if (!linkIsFine(lines, slugs))
+    problems.push(
+      "a link that is not its last line, or not a published post's or a listed product's"
+    );
   const tags = hashtagsIn(text);
   if (tags > 3) problems.push(`${tags} hashtags, not 3 or fewer`);
   if (text.includes("—")) problems.push("an em dash");
@@ -266,6 +289,15 @@ export function shareProblems(text) {
   problems.push(...inHouseProblems(text));
   if (text.includes("—")) problems.push("an em dash");
   return problems;
+}
+
+// The problems of the draft in the file `name`, given the published posts'
+// slugs and the slugs that have an Article beside them: that Article's draft
+// is its share text.
+export function draftProblems(name, text, { slugs, articleSlugs }) {
+  return articleSlugs.includes(name.replace(/\.md$/, ""))
+    ? shareProblems(text)
+    : linkedinProblems(text, slugs);
 }
 
 // A PNG's width and height from its IHDR chunk, the first after the 8-byte

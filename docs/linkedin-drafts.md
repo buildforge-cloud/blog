@@ -1,21 +1,35 @@
 # LinkedIn drafts
 
-The rules for a post's LinkedIn draft and for a LinkedIn Article with its cover.
+The rules for a LinkedIn draft and for a LinkedIn Article with its cover.
 The drafts are in `docs/linkedin/`. This file is not, because the tests read
 every `.md` there as a draft. Moved from `AGENTS.md` (blog#178).
 
-**A post's LinkedIn draft** (blog#104) is `docs/linkedin/<slug>.md`, named
-after the post's slug, the text as pasted with one paragraph per line. Stefan
+**The brief comes first** (blog#186). Before the first draft line, write the
+six-line brief of step 0 in `.claude/skills/blog-post/SKILL.md`, in the
+conversation or the PR body. The reader is Stefan's LinkedIn network:
+architects, IT leads and consultants who know him only from work. So the text
+is about his field (how the thing was built, what he decided, what he
+learned) and never markets a product. It has its own point and is no teaser
+for a post's topic. Its link is the one that serves that point: a blog post, a
+product page or none, and the brief says why. Then ask "why does this reader
+care?" of each paragraph (step 6 there) and cut one with no answer, even when
+the issue asked for it. An Article and its share text have one brief.
+
+**A LinkedIn draft** (blog#104) is `docs/linkedin/<name>.md`, the text as
+pasted with one paragraph per line. The name need not be a post's slug. Stefan
 edits and posts it himself; nothing in the repo posts it. `tests/linkedin.mjs`
-holds its rules and `tests/linkedin.test.mjs` (in `npm test`) runs them: a
-published post with that slug (read as YAML, so a `draft: true` post or a
-`_`-named file has none), 120 to 200 words (the URL and each hashtag count as
-one), "AI" in the first paragraph, the post's URL as the last line, 3 hashtags
-at most (a tag needs a letter, so `#104` is none) and no em dash. Its
-`REQUIRED` list keeps an empty folder from passing. The link answers 404 until
-the post's date, so the draft is posted after it. A post that opens by saying
-AI wrote it and Stefan "edited" it goes on the list in `tests/posts.test.mjs`
-that checks its first three non-empty body lines (blog#104's post is first).
+holds its rules and `tests/linkedin.test.mjs` (in `npm test`) runs them: 120
+to 200 words (the URL and each hashtag count as one), "AI" in the first
+paragraph, 3 hashtags at most (a tag needs a letter, so `#104` is none), no em
+dash, and its link as the last line. The link is a published post's URL (read
+as YAML, so a `draft: true` post or a `_`-named file has none) or one of
+`PRODUCT_URLS`, which a test holds equal to the skill's list of public
+products. A draft has no other link: one with none has no `http` address
+anywhere, and no bare address (`ps-db.cloud`) as its last line. `REQUIRED` keeps an empty folder from
+passing. A post's link answers 404 until the post's date, so a draft with one
+is posted after it. A post that opens by saying AI wrote it and Stefan
+"edited" it goes on the list in `tests/posts.test.mjs` that checks its first
+three non-empty body lines (blog#104's post is first).
 
 **A LinkedIn Article** (blog#107) is `docs/linkedin/<slug>-article.md`, with
 its cover `<slug>-cover.png`; `ARTICLES` in `tests/linkedin.test.mjs` lists
@@ -43,10 +57,19 @@ date; a month alone passes), and, like `shareProblems`, on an in-house word.
 Those are `IN_HOUSE` in `tests/linkedin.mjs`: whole words, plurals too, in
 any case except `Touches`; a hyphen joins words, so "co-worker" passes. Name
 the role in plain words instead ("the lead agent"). Both checks skip a
-link's address, as LinkedIn shows none. No rule sees what a reader cannot
-follow, so before merge a fresh subagent gets only the Article and the share
-text, pasted into its prompt, and lists every word or reference it cannot
-follow; fix each and ask a new reader until one lists none.
+link's address, as LinkedIn shows none.
+
+**The cold read** (blog#109, blog#186) is for a draft and for an Article with
+its share text. No test sees what a reader cannot follow, or why they would
+care. So before merge a fresh subagent gets only the text, pasted into its
+prompt, and one line on who it is: "you are an enterprise architect who knows
+the writer from work". Never tell it the brief or the point. It answers, per
+paragraph, "why should I care?", then "what is the one point, and what would
+you do next?", and lists every word or reference it cannot follow. The AI
+line, the hashtags and the link need no answer. A paragraph with no answer, a
+point that differs from the brief's, or a listed word is a send-back: fix it
+and ask a new reader, until one has none of the three. Every round's answers
+go in the PR body.
 
 The cover is a 1920 x 1080 PNG whose iTXt "Title" is the
 headline: `node scripts/linkedin-cover.mjs <slug>` draws it again after a

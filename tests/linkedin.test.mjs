@@ -1,6 +1,6 @@
 // The LinkedIn drafts in docs/linkedin/ keep the rules blog#104 set, and each
-// one belongs to a post. Run with `npm test`. tests/linkedin.mjs holds the
-// rules.
+// one links a published post, a listed product or nothing (blog#186). Run with
+// `npm test`. tests/linkedin.mjs holds the rules.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,6 +10,7 @@ import sharp from "sharp";
 import {
   articleProblems,
   coverProblems,
+  draftProblems,
   headlineOf,
   linkedinProblems,
   pngSize,
@@ -22,7 +23,7 @@ import {
 import * as rules from "./linkedin.mjs";
 import { pngTitle, titledPng } from "../scripts/png-title.mjs";
 
-const SLUG = "a-post";
+const SLUGS = ["another-post", "a-post"];
 const A_URL = "https://blog.buildforge.cloud/posts/a-post/";
 
 // A draft of `total` words: a 3-word opening, filler, the tags, the URL.
@@ -35,19 +36,19 @@ const draft = (
 };
 
 test("a draft that keeps every rule has no problems", () => {
-  assert.deepEqual(linkedinProblems(draft(150), SLUG), []);
+  assert.deepEqual(linkedinProblems(draft(150), SLUGS), []);
 });
 
 test("120 words is in, 119 is out", () => {
-  assert.deepEqual(linkedinProblems(draft(120), SLUG), []);
-  assert.deepEqual(linkedinProblems(draft(119), SLUG), [
+  assert.deepEqual(linkedinProblems(draft(120), SLUGS), []);
+  assert.deepEqual(linkedinProblems(draft(119), SLUGS), [
     "119 words, not 120 to 200",
   ]);
 });
 
 test("200 words is in, 201 is out", () => {
-  assert.deepEqual(linkedinProblems(draft(200), SLUG), []);
-  assert.deepEqual(linkedinProblems(draft(201), SLUG), [
+  assert.deepEqual(linkedinProblems(draft(200), SLUGS), []);
+  assert.deepEqual(linkedinProblems(draft(201), SLUGS), [
     "201 words, not 120 to 200",
   ]);
 });
@@ -58,18 +59,18 @@ test("the URL and a hashtag are one word each, a lone dot is none", () => {
 
 test("3 hashtags are in, 4 are out, and blog#104 is not one", () => {
   const three = ["#ai", "#claudecode", "#agents"];
-  assert.deepEqual(linkedinProblems(draft(150, { tags: three }), SLUG), []);
+  assert.deepEqual(linkedinProblems(draft(150, { tags: three }), SLUGS), []);
   assert.deepEqual(
-    linkedinProblems(draft(150, { tags: [...three, "#devops"] }), SLUG),
+    linkedinProblems(draft(150, { tags: [...three, "#devops"] }), SLUGS),
     ["4 hashtags, not 3 or fewer"]
   );
   const issue = draft(150, { opening: "AI wrote blog#104.", tags: three });
-  assert.deepEqual(linkedinProblems(issue, SLUG), []);
+  assert.deepEqual(linkedinProblems(issue, SLUGS), []);
   const ref = draft(150, { opening: "AI fixed #104.", tags: three });
-  assert.deepEqual(linkedinProblems(ref, SLUG), [], "#104 is an issue number");
+  assert.deepEqual(linkedinProblems(ref, SLUGS), [], "#104 is an issue number");
 });
 
-// The slug a draft must match: the post's own, as the build reads it.
+// A published post's slug, which a draft's link may name, as the build reads it.
 const post = (front, body = "Text.\n") => `---\n${front}\n---\n${body}`;
 
 test("a post's slug is read as YAML, quoted or not", () => {
@@ -115,34 +116,122 @@ test("a post in a `_` folder is still built, so its slug counts", () => {
 
 test("the first paragraph must say AI", () => {
   const late = draft(150, { opening: "I wrote nothing." });
-  assert.deepEqual(linkedinProblems(late.replace("word", "AI"), SLUG), [
+  assert.deepEqual(linkedinProblems(late.replace("word", "AI"), SLUGS), [
     'its first paragraph does not say "AI"',
   ]);
 });
 
-test("the last line must be this post's URL", () => {
-  assert.equal(postUrl(SLUG), A_URL);
-  const other = draft(150, { end: postUrl("another-post") });
-  assert.deepEqual(linkedinProblems(other, SLUG), [
-    `its last line is not ${A_URL}`,
-  ]);
+// A text's link serves the text's own point, so it may be any published
+// post, a listed product or none (blog#186). It was the post the file was
+// named after, which tied blog#184's text to the ESRB post.
+const BAD_LINK =
+  "a link that is not its last line, or not a published post's or a listed product's";
+
+test("a draft may end with any published post's URL, and with no other", () => {
+  assert.equal(postUrl("a-post"), A_URL);
+  for (const slug of SLUGS)
+    assert.deepEqual(
+      linkedinProblems(draft(150, { end: postUrl(slug) }), SLUGS),
+      [],
+      slug
+    );
+  for (const end of [
+    postUrl("no-such-post"),
+    A_URL.replace(/\/$/, "-2/"),
+    "https://example.com/",
+  ])
+    assert.deepEqual(
+      linkedinProblems(draft(150, { end }), SLUGS),
+      [BAD_LINK],
+      end
+    );
+});
+
+test("a draft may end with a listed product's URL, not with an old host's", () => {
+  for (const end of ["https://ps-db.cloud", "https://skredda.no"])
+    assert.deepEqual(linkedinProblems(draft(150, { end }), SLUGS), [], end);
+  for (const end of [
+    "https://ps-db.buildforge.cloud",
+    "https://budget.buildforge.cloud",
+  ])
+    assert.deepEqual(
+      linkedinProblems(draft(150, { end }), SLUGS),
+      [BAD_LINK],
+      end
+    );
+});
+
+test("a draft with no link passes, and a link that is not its last line fails", () => {
+  const none = draft(150, { end: "Thanks." });
+  assert.deepEqual(linkedinProblems(none, SLUGS), []);
+  const tagsLast = draft(150, { tags: [], end: "#ai" });
+  assert.deepEqual(linkedinProblems(tagsLast, SLUGS), []);
   const after = draft(149) + "\nThanks.\n";
-  assert.deepEqual(linkedinProblems(after, SLUG), [
-    `its last line is not ${A_URL}`,
+  assert.deepEqual(linkedinProblems(after, SLUGS), [BAD_LINK]);
+  // LinkedIn makes a link of an address with no https:// too.
+  for (const end of ["ps-db.cloud", "blog.buildforge.cloud/posts/a-post/"])
+    assert.deepEqual(
+      linkedinProblems(draft(150, { end }), SLUGS),
+      [BAD_LINK],
+      end
+    );
+});
+
+test("a draft has one link: a second one in its body fails", () => {
+  for (const url of ["https://example.com/", "HTTPS://example.com/", A_URL])
+    assert.deepEqual(
+      linkedinProblems(draft(150).replace("word", url), SLUGS),
+      [BAD_LINK],
+      url
+    );
+});
+
+// The skill's paragraph on which products are public is where a writer picks
+// a link, so the check and that paragraph hold the same addresses.
+test("the products a draft may link are the ones the blog-post skill lists", () => {
+  const skill = readFileSync(
+    new URL("../.claude/skills/blog-post/SKILL.md", import.meta.url),
+    "utf8"
+  );
+  const list = skill.match(
+    /safe to link directly are ([\s\S]*?)The identity block's/
+  )?.[1];
+  assert.ok(list, "the skill has no list of products that are safe to link");
+  assert.deepEqual(
+    [...(rules.PRODUCT_URLS ?? [])].sort(),
+    [...list.matchAll(/`(https:\/\/[^`]+)`/g)].map(([, url]) => url).sort()
+  );
+});
+
+const LINKS = { slugs: SLUGS, articleSlugs: [] };
+
+test("a draft need not be named after a post", () => {
+  const name = "what-ai-agents-taught-me.md";
+  assert.deepEqual(draftProblems(name, draft(150), LINKS), []);
+  const unknown = draft(150, { end: postUrl("no-such-post") });
+  assert.deepEqual(draftProblems(name, unknown, LINKS), [BAD_LINK]);
+});
+
+test("a draft beside an Article is read as its share text", () => {
+  const beside = { slugs: SLUGS, articleSlugs: ["a-post"] };
+  assert.deepEqual(draftProblems("a-post.md", share(40), beside), []);
+  assert.deepEqual(draftProblems("a-post.md", draft(150), beside), [
+    "150 words, not 80 or fewer",
+    "a URL: LinkedIn attaches the Article",
+    'its second paragraph does not say "AI" and "edited"',
   ]);
 });
 
 test("an empty draft lists its problems and does not throw", () => {
-  assert.deepEqual(linkedinProblems("", SLUG), [
+  assert.deepEqual(linkedinProblems("", SLUGS), [
     "0 words, not 120 to 200",
     'its first paragraph does not say "AI"',
-    `its last line is not ${A_URL}`,
   ]);
 });
 
 test("an em dash is a problem", () => {
   const dash = draft(150, { opening: "AI wrote this — mostly." });
-  assert.deepEqual(linkedinProblems(dash, SLUG), ["an em dash"]);
+  assert.deepEqual(linkedinProblems(dash, SLUGS), ["an em dash"]);
 });
 
 // A LinkedIn Article (blog#107): `<slug>-article.md`, read against its post.
@@ -709,7 +798,7 @@ const articleSlugs = files
   .filter(name => name.endsWith("-article.md"))
   .map(name => name.replace(/-article\.md$/, ""));
 
-test("each LinkedIn draft belongs to a post and keeps the rules", () => {
+test("each LinkedIn draft keeps the rules", () => {
   assert.ok(existsSync(DRAFTS), "no docs/linkedin/ folder");
   const drafts = files.filter(
     name => name.endsWith(".md") && !name.endsWith("-article.md")
@@ -717,14 +806,13 @@ test("each LinkedIn draft belongs to a post and keeps the rules", () => {
   for (const slug of REQUIRED)
     assert.ok(drafts.includes(`${slug}.md`), `no docs/linkedin/${slug}.md`);
   for (const name of drafts) {
-    const slug = name.replace(/\.md$/, "");
-    assert.ok(posts.has(slug), `${name}: no post with slug ${slug}`);
     const text = readFileSync(new URL(name, DRAFTS), "utf8");
-    // With an Article beside it, the draft is the Article's share text.
-    const problems = articleSlugs.includes(slug)
-      ? shareProblems(text)
-      : linkedinProblems(text, slug);
-    assert.deepEqual(problems, [], name);
+    const slugs = [...posts.keys()];
+    assert.deepEqual(
+      draftProblems(name, text, { slugs, articleSlugs }),
+      [],
+      name
+    );
   }
 });
 

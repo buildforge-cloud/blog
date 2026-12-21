@@ -22,9 +22,10 @@ Source: `CLAUDE.md` "What a post is for" (decision 1245, 2026-10-12),
 - Readers the posts bring to ps·db and Vedlikeholdsloggen (blog#42, #43, #44).
 - Indie app makers whose app is live and nobody downloads it (blog#73).
 - Developers who play idle games and use AI tools, and want to try a game about an AI's memory limits (blog#170).
+- Stefan's LinkedIn network, for his LinkedIn texts: architects, IT leads and consultants who know him only from his work as an architect. They ask what building with AI agents means for how systems are designed and built. In his words, the text "must relate to my background not marketing ps-db as a tool" (blog#186).
 - Stefan himself: the blog is his record (blog-post skill, "identity").
 
-Source: the user stories in the issues named above.
+Source: the user stories in the issues named above, Stefan 6869.
 
 ## Now
 
@@ -70,7 +71,7 @@ numbers"), `README.md` commands, blog#9, decision 2124 (blog#58).
 2. Which number means "seen": search clicks to the blog, or visits from the
    blog to each product? The blog has no analytics, so the second can only be
    read in each product's own tools. What target do you want?
-3. Every reader named in the issues is a developer. Is that the main reader,
+3. Every blog reader named in the issues is a developer. Is that the main reader,
    or do you also want app users (such as Vedlikeholdsloggen's Norwegian home
    owners, while the posts are in English)?
 
