@@ -852,6 +852,25 @@ test("the agent-team Article says where the agents run now", () => {
   );
 });
 
+// blog#190: both test readers took "and no longer read the code" as a flex
+// or as giving up control (Stefan 6886). The sentence keeps the reviewer.
+test("the ps·db draft names the reviewer agent without the flex", () => {
+  const text = readFileSync(
+    new URL("ps-db-built-with-ai-agents.md", DRAFTS),
+    "utf8"
+  ).replace(/\s+/g, " ");
+  assert.ok(
+    !/no longer read the code/i.test(text),
+    "it still says Stefan no longer reads the code"
+  );
+  assert.ok(
+    text.includes(
+      "In late September I added an agent that checks each change against its task. It can't know what the task forgot."
+    ),
+    "the reviewer-agent sentence or the one after it changed"
+  );
+});
+
 test("each LinkedIn Article keeps the rules, with its cover and share text", () => {
   for (const slug of ARTICLES)
     assert.ok(
