@@ -130,6 +130,15 @@ test("the brief is the first step, before anything is gathered or drafted", () =
   assert.match(brief.text, /The point wins over a fact list/);
 });
 
+// Step 1 takes a vague seed on to the research, so the brief may start with
+// gaps, but not the draft.
+test("a vague seed leaves the brief open for research, never for the draft", () => {
+  const { text } = step(/brief/i);
+  assert.match(text, /mark it open/);
+  assert.match(text, /No draft line comes before all six are filled/);
+  assert.match(geminiPrompt(), /\{the one point, or "open/);
+});
+
 test("each paragraph is asked why this reader cares, and cut with no answer", () => {
   const pass = step(/why does this reader care/i);
   assert.ok(pass.at > step(/Draft the post/).at, "it comes before the draft");

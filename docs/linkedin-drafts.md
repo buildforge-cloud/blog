@@ -24,12 +24,12 @@ paragraph, 3 hashtags at most (a tag needs a letter, so `#104` is none), no em
 dash, and its link as the last line. The link is a published post's URL (read
 as YAML, so a `draft: true` post or a `_`-named file has none) or one of
 `PRODUCT_URLS`, which a test holds equal to the skill's list of public
-products. A draft has no other link: one with none has no `http` address
-anywhere, and no bare address (`ps-db.cloud`) as its last line. `REQUIRED` keeps an empty folder from
-passing. A post's link answers 404 until the post's date, so a draft with one
-is posted after it. A post that opens by saying AI wrote it and Stefan
-"edited" it goes on the list in `tests/posts.test.mjs` that checks its first
-three non-empty body lines (blog#104's post is first).
+products. It is the draft's only link, and a draft may have none. A bare
+address (`ps-db.cloud`) counts as a link, as LinkedIn makes it one. `REQUIRED`
+keeps an empty folder from passing. A post's link answers 404 until the post's
+date, so a draft with one is posted after it. A post that opens by saying AI
+wrote it and Stefan "edited" it goes on the list in `tests/posts.test.mjs`
+that checks its first three non-empty body lines (blog#104's post is first).
 
 **A LinkedIn Article** (blog#107) is `docs/linkedin/<slug>-article.md`, with
 its cover `<slug>-cover.png`; `ARTICLES` in `tests/linkedin.test.mjs` lists

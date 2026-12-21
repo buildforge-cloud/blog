@@ -178,11 +178,28 @@ test("a draft with no link passes, and a link that is not its last line fails", 
 });
 
 test("a draft has one link: a second one in its body fails", () => {
-  for (const url of ["https://example.com/", "HTTPS://example.com/", A_URL])
+  for (const url of [
+    "https://example.com/",
+    "HTTPS://example.com/",
+    A_URL,
+    "budget.buildforge.cloud",
+    "ps-db.cloud.",
+  ])
     assert.deepEqual(
       linkedinProblems(draft(150).replace("word", url), SLUGS),
       [BAD_LINK],
       url
+    );
+  const aboveTags = draft(150, { tags: ["ps-db.cloud"], end: "#ai" });
+  assert.deepEqual(linkedinProblems(aboveTags, SLUGS), [BAD_LINK]);
+});
+
+test("a file name or a short form with a dot in it is no link", () => {
+  for (const word of ["CLAUDE.md", "Node.js", "e.g.", "7.2"])
+    assert.deepEqual(
+      linkedinProblems(draft(150).replace("word", word), SLUGS),
+      [],
+      word
     );
 });
 

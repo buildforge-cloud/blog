@@ -204,9 +204,10 @@ Any one of these is worth a restructure, not a tweak:
 
 ### 0. Write the brief before anything else
 
-No research prompt, title or draft line comes before this. Write six lines, in
-the conversation, or in the PR body when a worker writes the text. A LinkedIn
-text needs them too (`docs/linkedin-drafts.md`).
+Write six lines, in the conversation, or in the PR body when a worker writes the
+text. A LinkedIn text needs them too (`docs/linkedin-drafts.md`). With a vague
+seed, a line may not have its answer yet: mark it open, and close it from step 1's
+answers and step 2's research. No draft line comes before all six are filled.
 
 1. **Channel and angle**: where the text goes and what it is for, and the angle
    that follows (see "Angle" in the identity block).
@@ -223,8 +224,8 @@ text needs them too (`docs/linkedin-drafts.md`).
 
 The point wins over a fact list. When the seed or the issue lists facts that do
 not serve the point, cut them and say so in the PR, even when it says to keep
-them. If line 4 cannot be finished, there is no text to write yet: say that
-instead of drafting.
+them. If line 4 is still open when the draft would start, there is no text to
+write yet: say that instead of drafting.
 
 This step exists because a LinkedIn text passed every other rule in this file and
 Stefan still rejected it (decision 6869): nobody had asked why its reader should
@@ -278,7 +279,7 @@ WHAT THE BLOG IS:
   the actual implementation.
 - Readers: people who search for the problem this post is about. Mostly
   developers. This post's reader: {the reader, and what they care about}
-- The point it makes for that reader: {the one point}
+- The point it makes for that reader: {the one point, or "open: help me find it"}
 - No fixed narrative arc. Posts vary; the throughline is honesty about what
   actually happened.
 - Voice: personal journal, first person, informal, short plain sentences.

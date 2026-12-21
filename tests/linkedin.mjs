@@ -48,15 +48,17 @@ export const PRODUCT_URLS = [
   "https://commentfinder.buildforge.no/",
 ];
 
+// An address LinkedIn makes a link of: with https://, or a bare one
+// ("ps-db.cloud") under a common top-level domain, so "Node.js" is none.
+const ADDRESS = /https?:\/\/|\b[\w-]+\.(?:app|cloud|com|dev|io|net|no|org)\b/i;
+
 // A draft links one thing, on its last line: a published post or a listed
-// product. It may also link nothing. A last line that is only an address
-// ("ps-db.cloud") is a link too: LinkedIn makes it one.
+// product. It may also link nothing.
 function linkIsFine(lines, slugs) {
   const last = lines.at(-1)?.trim() ?? "";
   const linked = [...slugs.map(postUrl), ...PRODUCT_URLS].includes(last);
   const rest = linked ? lines.slice(0, -1) : lines;
-  if (rest.some(line => /https?:\/\//i.test(line))) return false;
-  return linked || !/^[^\s#]+\.[^\s#]+$/.test(last);
+  return !rest.some(line => ADDRESS.test(line));
 }
 
 // Each rule the draft breaks, in plain words; none is []. `slugs` are the
