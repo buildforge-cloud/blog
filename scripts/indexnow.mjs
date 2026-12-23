@@ -25,6 +25,10 @@ const POSTS_DIR = new URL("../src/content/posts/", import.meta.url);
 const KEY_FILE = new URL("../public/indexnow-key.txt", import.meta.url);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// astro-paper.config.ts's `scheduledPostMargin`: the build shows a post dated
+// up to this far ahead. tests/indexnow.test.mjs reads the config and fails
+// if the two differ.
+const MARGIN_MS = 15 * 60 * 1000;
 // Well inside the step's 2-minute bound.
 const TIMEOUT_MS = 30_000;
 
@@ -62,26 +66,35 @@ export const readPosts = (dir = POSTS_DIR) => {
     }));
 };
 
+// A folder name that the site's slugify (src/utils/slugify.ts) leaves as it
+// is. The script has no slugify, so a post in any other folder gets no URL.
+const SLUG_SHAPED = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 // getPostPaths.ts: the post's folders below src/content/posts/, less any
-// whose name starts with `_`, then its slug.
+// whose name starts with `_`, then its slug. Null when a folder would be
+// renamed by the site.
 const postUrl = (name, slug) => {
   const folders = name
     .split("/")
     .slice(0, -1)
     .filter(folder => !folder.startsWith("_"));
+  if (!folders.every(folder => SLUG_SHAPED.test(folder))) return null;
   return `https://${HOST}/posts/${[...folders, slug].join("/")}/`;
 };
 
-// A post dated at or before `now` is on the site: the build ran a minute or
-// two earlier and showed every post dated up to 15 minutes past its own clock
-// (`scheduledPostMargin`). A date that cannot be read is never new.
+// The posts the build that ran just before this already shows (postFilter.ts:
+// dated less than `scheduledPostMargin` ahead) and that are at most a day
+// old. A date that cannot be read is never new.
 export const postsToPing = (posts, now) =>
   posts
     .filter(({ data }) => {
       const age = now - Date.parse(data.pubDatetime);
-      return Boolean(data.slug) && !data.draft && age >= 0 && age <= DAY_MS;
+      return (
+        Boolean(data.slug) && !data.draft && age > -MARGIN_MS && age <= DAY_MS
+      );
     })
-    .map(({ name, data }) => postUrl(name, data.slug));
+    .map(({ name, data }) => postUrl(name, data.slug))
+    .filter(Boolean);
 
 export const buildBody = (host, key, urls) => ({
   host,

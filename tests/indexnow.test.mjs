@@ -18,6 +18,8 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import kebabcase from "lodash.kebabcase";
+import slugify from "slugify";
 import { parse } from "yaml";
 import {
   buildBody,
@@ -46,13 +48,32 @@ test("a post that went live an hour ago is pinged at its own URL", () => {
   ]);
 });
 
-// The build ran a minute or two before the ping and showed every post dated
-// up to 15 minutes past its own clock (`scheduledPostMargin`), so a post
-// dated at or before the ping's clock is on the site. A later one may not be.
-test("a post dated now is pinged, one dated a millisecond later is not", () => {
+// postFilter.ts shows a post once `now > pubDatetime - scheduledPostMargin`,
+// so the build that ran just before the ping already shows a post dated up to
+// 15 minutes ahead. The ping takes the same posts (blog#194, question 1), or
+// a post dated 07:10 would wait a day, and be lost if that run starts late.
+// The margin is read from astro-paper.config.ts, so this test also fails
+// when the config's margin and the script's drift apart.
+const MARGIN = (() => {
+  const config = readFileSync(
+    new URL("../astro-paper.config.ts", import.meta.url),
+    "utf8"
+  );
+  const expr = config.match(/scheduledPostMargin:\s*([\d\s*]+),/)?.[1];
+  assert.ok(expr, "astro-paper.config.ts: no `scheduledPostMargin: a * b,`");
+  return expr.split("*").reduce((product, n) => product * Number(n), 1);
+})();
+
+test("a post the build already shows is pinged: dated up to the margin ahead, not at it", () => {
   assert.deepEqual(
-    postsToPing([post("now", at(NOW)), post("future", at(NOW + 1))], NOW),
-    [url("now")]
+    postsToPing(
+      [
+        post("in-margin", at(NOW + MARGIN - 1)),
+        post("at-margin", at(NOW + MARGIN)),
+      ],
+      NOW
+    ),
+    [url("in-margin")]
   );
 });
 
@@ -113,6 +134,43 @@ test("a post in a subfolder is pinged under that folder, as the site builds it",
   assert.deepEqual(postsToPing([nested], NOW), [
     "https://blog.buildforge.cloud/posts/notes/deep/",
   ]);
+});
+
+// src/utils/slugify.ts, the rule getPostPaths.ts runs on each folder name.
+const slugifyStr = name =>
+  /[^\x00-\x7F]/.test(name) ? kebabcase(name) : slugify(name, { lower: true });
+
+const inFolder = folder => ({
+  name: `${folder}/x.md`,
+  data: { slug: "x", pubDatetime: at(NOW - HOUR), draft: false },
+});
+
+// The script has no slugify (no node_modules on the runner), so a folder
+// the site would rename gives no ping rather than a URL that does not exist.
+test("a post in a folder the site would rename is not pinged", () => {
+  for (const folder of ["Dev Notes", "dev_notes", "ärende", "Notes"])
+    assert.deepEqual(postsToPing([inFolder(folder)], NOW), [], folder);
+});
+
+test("each folder the script puts in a URL is one the site's slugify leaves as it is", () => {
+  const folders = [
+    "notes",
+    "2027",
+    "dev-notes",
+    "a--b",
+    "-x",
+    "x-",
+    "Dev Notes",
+  ];
+  const pinged = folders.filter(f => postsToPing([inFolder(f)], NOW).length);
+  for (const folder of pinged)
+    assert.equal(
+      slugifyStr(folder),
+      folder,
+      `${folder} is renamed by the site`
+    );
+  for (const folder of ["notes", "2027", "dev-notes"])
+    assert.ok(pinged.includes(folder), `${folder} should be pinged`);
 });
 
 test("the body names the host, the key, where the key file is, and the URLs", () => {
