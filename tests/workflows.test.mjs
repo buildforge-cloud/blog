@@ -185,6 +185,46 @@ test("no pull request can start a self-hosted job", () => {
   }
 });
 
+// blog#194. The deploy tells IndexNow about the day's new post, so the step
+// must stay on the deploy and off any trigger a pull request can reach.
+test("deploy.yml has no pull_request trigger", () => {
+  const on = triggers(workflow("deploy.yml"));
+  const events =
+    typeof on === "string" ? [on] : Array.isArray(on) ? on : Object.keys(on);
+  assert.deepEqual(
+    events.filter(e => e.startsWith("pull_request")),
+    [],
+    "deploy.yml runs on the self-hosted runner: no pull request may start it"
+  );
+});
+
+const indexNowStep = steps =>
+  steps.findIndex(s => (s.run ?? "").trim() === "node scripts/indexnow.mjs");
+
+// Only a site that answered the health check has the new post to show, so
+// the ping comes after it.
+test("deploy.yml pings IndexNow after the health check", () => {
+  const steps = workflow("deploy.yml").jobs.deploy.steps;
+  const health = steps.findIndex(s => s.name === "Health check");
+  const ping = indexNowStep(steps);
+  assert.ok(health >= 0, "deploy.yml has no step named Health check");
+  assert.ok(
+    ping > health,
+    "deploy.yml needs a `node scripts/indexnow.mjs` step after the health check"
+  );
+});
+
+// The site is live by then. A hang is stopped at 2 minutes, and neither a
+// hang nor a missing `node` on the runner may turn the deploy red: the
+// script itself exits 0 on any failed ping.
+test("the IndexNow step is bounded at 2 minutes and cannot fail the deploy", () => {
+  const steps = workflow("deploy.yml").jobs.deploy.steps;
+  const step = steps[indexNowStep(steps)];
+  assert.ok(step, "deploy.yml has no `node scripts/indexnow.mjs` step");
+  assert.equal(step["timeout-minutes"], 2);
+  assert.equal(step["continue-on-error"], true);
+});
+
 // blog#6. The contrast check reads the built site, so it runs after the build.
 // Without this pin, a CI edit that drops the step turns the check off with
 // every run still green. (A pull request starts it, so the test above keeps

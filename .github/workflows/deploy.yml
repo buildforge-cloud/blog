@@ -63,3 +63,15 @@ jobs:
         run: |
           sleep 5
           curl -f http://127.0.0.1:8082/ > /dev/null
+
+      # blog#194. Tells IndexNow (Bing, and DuckDuckGo through Bing's index)
+      # about each post that went live in the last 24 hours, so a search
+      # engine knows it the same day. The script needs only node, no
+      # node_modules. The site is live by now, so nothing here may turn the
+      # deploy red: the script exits 0 on any failed ping and prints a
+      # `::warning::` line, and `continue-on-error` covers a hang past the
+      # bound or a runner with no `node`.
+      - name: Tell IndexNow about today's new post
+        run: node scripts/indexnow.mjs
+        timeout-minutes: 2
+        continue-on-error: true
