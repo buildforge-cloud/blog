@@ -59,7 +59,10 @@ test("a post dated now is pinged, one dated a millisecond later is not", () => {
 test("a post exactly 24 hours old is pinged, one a millisecond older is not", () => {
   assert.deepEqual(
     postsToPing(
-      [post("day", at(NOW - 24 * HOUR)), post("older", at(NOW - 24 * HOUR - 1))],
+      [
+        post("day", at(NOW - 24 * HOUR)),
+        post("older", at(NOW - 24 * HOUR - 1)),
+      ],
       NOW
     ),
     [url("day")]
@@ -89,10 +92,7 @@ test("a day with no new post gives an empty list", () => {
 // Unknown is not new: a date that cannot be read is never "within 24 hours".
 test("a post whose date cannot be read is not pinged", () => {
   assert.deepEqual(
-    postsToPing(
-      [post("words", "next Tuesday"), post("none", undefined)],
-      NOW
-    ),
+    postsToPing([post("words", "next Tuesday"), post("none", undefined)], NOW),
     []
   );
 });
@@ -100,10 +100,7 @@ test("a post whose date cannot be read is not pinged", () => {
 // The site takes a post's URL from its `slug`. With none, the URL comes from
 // the file name through Astro's own slugger, so the script does not guess it.
 test("a post without a slug is not pinged at a guessed URL", () => {
-  assert.deepEqual(
-    postsToPing([post(undefined, at(NOW - HOUR))], NOW),
-    []
-  );
+  assert.deepEqual(postsToPing([post(undefined, at(NOW - HOUR))], NOW), []);
 });
 
 // getPostPaths.ts puts a subfolder in the URL and drops a folder whose name
@@ -193,9 +190,7 @@ test("the reader takes quoted values, CRLF and odd file names, and skips what th
     "_skipped.md": markdown({ slug: "skipped", pubDatetime: "2026-12-29" }),
     "odd #1 ø.md": markdown({ slug: "odd", pubDatetime: "2026-12-29" }),
   });
-  const byName = Object.fromEntries(
-    readPosts(dir).map(p => [p.name, p.data])
-  );
+  const byName = Object.fromEntries(readPosts(dir).map(p => [p.name, p.data]));
   assert.equal(byName["crlf.md"].slug, "quoted-slug");
   assert.equal(byName["crlf.md"].pubDatetime, "2026-12-29T07:00:00Z");
   assert.equal(byName["crlf.md"].draft, false);
@@ -337,8 +332,7 @@ test("a refused ping is one line with its status, and exit code 0", async t => {
 test("a refusal with a long error page is still one short line", async t => {
   const { lines } = await run(t, {
     files: NEW_AND_OLD,
-    respond: () =>
-      new Response("<html>" + "x ".repeat(5000), { status: 500 }),
+    respond: () => new Response("<html>" + "x ".repeat(5000), { status: 500 }),
   });
   assert.equal(lines.length, 1, lines.join(" | "));
   assert.ok(lines[0].length < 400, `${lines[0].length} characters`);
