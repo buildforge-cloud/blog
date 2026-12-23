@@ -2401,3 +2401,38 @@ How it is measured: on a post's day the deploy log shows
 list the post under submitted URLs, if the blog has a property there (this
 worker could not check). Search Console clicks and impressions are read 28
 days after the first pinged post.
+
+## 2026-12-23: a post on IndexNow, with ps·db's visitors before and after (#193)
+
+The post is for a developer whose small site lost Google (Stefan 7009). It
+says what IndexNow is, what ps·db set up (the key file, one ping a week), what
+the reply codes mean, and what the visitor count did. It is queued for 16 Mar
+2027 07:00 UTC, the first free week after the Recall post, and links the
+Google-drop post, which goes live on 2 Feb.
+
+**The result is "no rise yet", and the post says so in its second paragraph.**
+Engaged visitors a week from Bing and DuckDuckGo were 23, 32, 34, 25, 27 and 27
+in the six weeks before, 25 in the week of the first ping (1 Dec), then 19 and
+22. The numbers are the issue's, read on 19 Dec from ps·db's own analytics, and
+the last week is from the executive's comment of 23 Dec. The post names what
+limits the reading: one ping a week, small numbers, and other changes to the
+site in the same weeks. It does not blame the pings for the dip either.
+
+**Checked against the sources, not the issue alone** (23 Dec): Google and Brave
+are not among the engines in IndexNow's FAQ; DuckDuckGo says it "largely"
+sources its links from Bing; Bing says IndexNow does not guarantee that a page
+is crawled or indexed; the FAQ says it is not meant for changes made before the
+setup. The six reply codes are the documentation's own list.
+
+**Left out:** Google's visitors a week. IndexNow does not reach Google, and the
+20 in the week of 9 Nov needs the story the Google-drop post tells. Also left
+out: which code ps·db's own pings got, as the issue does not say.
+
+**Cold reads:** four, each by a fresh agent given only the text. Round 1 read
+"no more people come from Bing than before" as "people stopped coming from
+Bing", which was the main result. The PR body has each round's lists.
+
+Tests: the post joins `QUEUED`, "links its product first" and "AI in the first
+three lines" in `tests/posts.test.mjs`. Against a stub with a wrong date, `draft:
+true`, another first link and no AI line, each failed on its own value. The
+same PR folds `changes.d/194.md` (the deploy's IndexNow step) into AGENTS.md.
