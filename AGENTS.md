@@ -382,6 +382,21 @@ pnpm→npm) runs lint/test/format/build on PRs, deliberately on GitHub-hosted
 `ubuntu-latest` rather than `self-hosted` — see the "public repo" runner-policy note
 at the top of this file for why that distinction matters here specifically.
 
+`deploy.yml`'s last step, after the health check, runs `node scripts/indexnow.mjs`
+(blog#194). It tells IndexNow (Bing, and DuckDuckGo through Bing's index) about
+each post the build just showed that is at most 24 hours old, so a post merged
+more than 24 hours after its `pubDatetime` is never pinged. "Just showed"
+includes a post dated under 15 minutes ahead: a test pins that margin to
+`astro-paper.config.ts`'s `scheduledPostMargin`. A post in a subfolder is
+pinged only when its folder names are already slugs (lowercase letters, digits,
+single dashes); a `_` folder is left out of the URL, as the site does. The key
+is `public/indexnow-key.txt`, public by design and served at the site root:
+change the file and the ping follows. A failed ping never turns the deploy red
+(`timeout-minutes: 2`, `continue-on-error: true`, exit 0 with one `::warning::`
+line). The runner has no `node_modules`, so the script imports only `node:`
+built-ins: `tests/indexnow.test.mjs` fails if it imports a package, or if its
+own front matter reader disagrees with `yaml` on a real post.
+
 ⚠️ **The build's output depends on the clock, and Docker's layer cache cannot see
 the clock.** The scheduled run builds the same commit as the day before, so
 `RUN npm run build` could come back from cache with yesterday's site. The

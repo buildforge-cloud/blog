@@ -109,6 +109,11 @@ const QUEUED = [
     "blog#82",
   ],
   ["recall-idle-game-ai-memory", "2027-03-09T07:00:00.000Z", "blog#170"],
+  [
+    "indexnow-tell-bing-about-a-new-page-the-same-day",
+    "2027-03-16T07:00:00.000Z",
+    "blog#193",
+  ],
 ];
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -160,6 +165,7 @@ test("a product post links its product first", () => {
     ["iso-pathfinder-buddy-why-we-built-it", "iso.buildforge.no"],
     ["skredda-what-it-does-and-one-lesson", "skredda.no"],
     ["what-the-esrb-says-about-the-newest-ps5-games", "ps-db.cloud"],
+    ["indexnow-tell-bing-about-a-new-page-the-same-day", "ps-db.cloud"],
   ]) {
     const link = firstLink(bySlug(slug).body);
     assert.equal(
@@ -231,6 +237,7 @@ test("a post that says AI wrote it says so in its first three lines", () => {
     "building-an-ai-agent-team",
     "what-the-esrb-says-about-the-newest-ps5-games",
     "recall-idle-game-ai-memory",
+    "indexnow-tell-bing-about-a-new-page-the-same-day",
   ]) {
     const top = topLines(bySlug(slug).body);
     assert.match(top, /\bAI\b/, `${slug}: no "AI" in its first three lines`);
