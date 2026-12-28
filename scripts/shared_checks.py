@@ -26,16 +26,16 @@ A project made by `scripts/init.py` already holds the lock and the release it
 names. A repo with no lock yet adopts with these commands:
 
     gh api -H "Accept: application/vnd.github.raw" \\
-      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.6" \\
+      "repos/buildforge-cloud/buildforge-starter/contents/scripts/shared_checks.py?ref=shared_checks-v1.16.7" \\
       > scripts/shared_checks.py
-    python3 scripts/shared_checks.py update shared_checks 1.16.6 \\
+    python3 scripts/shared_checks.py update shared_checks 1.16.7 \\
       --source https://github.com/buildforge-cloud/buildforge-starter.git
     python3 scripts/shared_checks.py update shell_reader 1.0.0
     python3 scripts/shared_checks.py update fetch_first 1.10.1
     python3 scripts/shared_checks.py update gitleaks_pin 1.3.1
     python3 scripts/shared_checks.py update gitleaks_run 1.0.0
-    python3 scripts/shared_checks.py update secret_rules 1.11.0
-    python3 scripts/shared_checks.py update check_secrets 2.5.1
+    python3 scripts/shared_checks.py update secret_rules 1.12.0
+    python3 scripts/shared_checks.py update check_secrets 2.6.0
     python3 scripts/shared_checks.py update secrets 2.0.1
     python3 scripts/shared_checks.py update pre-commit 1.0.1
     python3 scripts/check_secrets.py --fetch
@@ -150,7 +150,7 @@ import types
 # the check runs on every push and commit, and a module it imports is paid on each run (1.16.4,
 # buildforge-starter#606).
 
-__version__ = "1.16.6"
+__version__ = "1.16.7"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCK = ROOT / "scripts" / "shared-checks.lock"
