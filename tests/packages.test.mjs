@@ -18,6 +18,10 @@ export const ADVISORIES = [
   { name: "astro", from: "0.0.0", fixed: "7.4.7" },
   { name: "brace-expansion", from: "4.0.0", fixed: "5.0.12" },
   { name: "devalue", from: "0.0.0", fixed: "5.9.3" },
+  // high GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. css-select 6, under
+  // astro's svgo, asks for ^3.2.2, and no 3.x has the fix, so package.json's
+  // `overrides` gives it 4.1.2 (blog#200).
+  { name: "domutils", from: "1.3.0", fixed: "4.1.0" },
   { name: "fast-uri", from: "3.0.0", fixed: "3.1.9" },
   // moderate GHSA-px8p-9vwx-vf98, in unzipSync. satori 0.63 pins fflate
   // 0.7.3 (it calls inflateSync only), so package.json's `overrides` gives
@@ -128,11 +132,19 @@ test("while @astrojs/mdx is on major 7, astro is pinned below 7.2.10", () => {
   assert.equal(compare(astro, "7.2.10"), -1, `astro ${astro} needs mdx 8`);
 });
 
-// Whether a package asks for `name` at one exact version that an advisory
-// above names. npm cannot move such a pin, so only an `overrides` entry can.
-export const pinsVulnerable = (asked, name) =>
-  /^\d+\.\d+\.\d+$/.test(asked ?? "") &&
-  ADVISORIES.some(a => a.name === name && vulnerable(asked, a));
+// Whether a package asks for `name` in a way that keeps it on a version an
+// advisory above names: one exact version, or a caret range whose major is
+// older than the fix's. npm cannot move either, so only `overrides` can.
+export const pinsVulnerable = (asked, name) => {
+  const [, caret, version] = /^(\^?)(\d+\.\d+\.\d+)$/.exec(asked ?? "") ?? [];
+  if (!version) return false;
+  return ADVISORIES.some(
+    a =>
+      a.name === name &&
+      vulnerable(version, a) &&
+      (!caret || parseInt(version) < parseInt(a.fixed))
+  );
+};
 
 test("an exact vulnerable pin needs an override, a safe pin or a range does not", () => {
   assert.equal(pinsVulnerable("0.7.3", "fflate"), true, "0.7.3 is in range");
@@ -158,6 +170,30 @@ test("the fflate override stands only while satori pins a vulnerable fflate", ()
       override,
       undefined,
       `satori asks for fflate ${asked} now: drop the override`
+    );
+});
+
+test("a caret range below the fix's major needs an override, one on it does not", () => {
+  assert.equal(pinsVulnerable("^3.2.2", "domutils"), true, "no 3.x is fixed");
+  assert.equal(pinsVulnerable("^4.0.2", "domutils"), false, "reaches 4.1.0");
+});
+
+// css-select 7 asks for domutils ^4.0.2, which npm resolves to a fixed one.
+// Once svgo takes it, or drops css-select, the override must go (blog#200).
+test("the domutils override stands only while css-select is held on a vulnerable one", () => {
+  const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8")
+  );
+  const asked =
+    lock.packages["node_modules/css-select"]?.dependencies?.domutils;
+  const override = pkg.overrides?.["css-select"]?.domutils;
+  if (pinsVulnerable(asked, "domutils"))
+    assert.ok(override, `css-select asks for ${asked}: keep the override`);
+  else
+    assert.equal(
+      override,
+      undefined,
+      `css-select asks for domutils ${asked} now: drop the override`
     );
 });
 
