@@ -2478,3 +2478,21 @@ so domutils' functions are only the unused default there.
 3.2.2 first. A second test holds the override to its reason: it fails when the
 override is missing while css-select 6 is locked, and when it stays after
 css-select asks for `^4.0.2`.
+
+## 2026-12-30: the shared parts' rules leave AGENTS.md (#202)
+
+`AGENTS.md` was 40,138 bytes, over the 40,000 limit (doc_bytes). "Shared parts
+(blog#19)", the part the blog#178 entry named as the next to move, went word
+for word to `docs/shared-parts.md`. A short paragraph took its place: which
+files are pinned, that none is edited here, and when to read the doc.
+`AGENTS.md` is now 38,046 bytes, with `changes.d/200.md` (the domutils
+override) folded in.
+
+A script checked the move: failed before it (40,138 bytes, no doc, no
+pointer), passed after it, with the old text whole in the new doc and every
+other paragraph of `AGENTS.md` still there, in order. No test in the repo holds
+the limit: the executive's arch sweep measures it.
+
+If `AGENTS.md` nears the limit again, the next part to move is "Dependabot
+(blog#116)" in its Deployment section, with "astro and `@astrojs/mdx` move
+together" from Development: both are read only when a dependency changes.
